@@ -1055,6 +1055,11 @@
     .story-section {
       padding: 0 0 3.4rem;
       background: linear-gradient(180deg, rgba(5, 4, 4, 0.78) 0%, #070807 100%);
+      scroll-margin-top: 60px;
+    }
+
+    .story-paper [hidden] {
+      display: none !important;
     }
 
     .story-paper {
@@ -1065,16 +1070,25 @@
         var(--surface-story);
       border: 1px solid #32312e;
       border-top: 4px solid var(--red);
-      padding: 2.4rem clamp(1.25rem, 5.5vw, 3.1rem) 3rem;
+      padding: 2.1rem clamp(1.25rem, 5.5vw, 3.1rem) 2.2rem;
       box-shadow:
         0 20px 50px rgba(0, 0, 0, 0.72),
         inset 0 0 48px rgba(0, 0, 0, 0.45);
     }
 
+    .story-paper.is-open {
+      padding: 2.4rem clamp(1.25rem, 5.5vw, 3.1rem) 3rem;
+    }
+
     .story-header {
+      padding-bottom: 1.35rem;
+      margin-bottom: 1.6rem;
+      border-bottom: 1px solid #2b2a27;
+    }
+
+    .story-paper.is-open .story-header {
       padding-bottom: 1.5rem;
       margin-bottom: 2rem;
-      border-bottom: 1px solid #2b2a27;
     }
 
     .story-kicker {
@@ -1131,6 +1145,13 @@
       color: var(--ink-faint);
     }
 
+    .story-controls {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
     .size-controls {
       display: inline-flex;
       align-items: center;
@@ -1168,6 +1189,24 @@
       font-weight: 700;
     }
 
+    .story-close-inline {
+      appearance: none;
+      font-family: var(--font-sans);
+      font-size: 0.73rem;
+      padding: 0.18rem 0.55rem;
+      border: 1px solid #353531;
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+    }
+
+    .story-close-inline:hover {
+      border-color: var(--red-border);
+      color: var(--ink);
+      background: rgba(125, 20, 24, 0.22);
+    }
+
     /* 冒頭の一文を主役として見せる */
     .story-opening {
       font-family: var(--font-serif);
@@ -1176,11 +1215,92 @@
       line-height: 1.65;
       letter-spacing: 0.05em;
       color: #f5f0e5;
-      margin: 0 0 1.6rem;
+      margin: 0 0 1.25rem;
       padding: 0.4rem 0 0.4rem 1.05rem;
       border-left: 3.5px solid var(--red-bright);
       background: linear-gradient(90deg, rgba(196, 35, 41, 0.10) 0%, transparent 72%);
       text-indent: 0;
+    }
+
+    .story-paper.is-open .story-opening {
+      margin-bottom: 1.5rem;
+    }
+
+    /* 折りたたみ時のフック＆「読む」ボタン */
+    .story-preview {
+      position: relative;
+    }
+
+    .story-preview__excerpt {
+      margin: 0 0 1.45rem;
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      line-height: 1.92;
+      letter-spacing: 0.04em;
+      color: var(--ink-body);
+    }
+
+    .story-preview__actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem 1rem;
+    }
+
+    .story-read-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      min-height: 48px;
+      padding: 0.72rem 1.45rem;
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      background: linear-gradient(180deg, #b82026 0%, #89151a 100%);
+      border: 1px solid #e04d53;
+      box-shadow: 0 6px 20px rgba(196, 35, 41, 0.28);
+      cursor: pointer;
+      transition: background 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+    }
+
+    .story-read-btn:hover {
+      background: linear-gradient(180deg, #cf262c 0%, #9b181d 100%);
+      box-shadow: 0 8px 24px rgba(224, 77, 83, 0.38);
+      transform: translateY(-1px);
+    }
+
+    .story-preview__hint {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .story-end__right {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .story-close-btn {
+      appearance: none;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.36rem 0.78rem;
+      border: 1px solid var(--line-strong);
+      background: #1a1b19;
+      color: var(--ink-body);
+      cursor: pointer;
+      transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+    }
+
+    .story-close-btn:hover {
+      border-color: var(--red-bright);
+      background: rgba(125, 20, 24, 0.32);
+      color: #ffffff;
     }
 
     .story-body {
@@ -1250,56 +1370,15 @@
     }
 
     /* =========================================================
-       Quiet Colophon / Field Notes & Copyright Policy
+       Minimal Footer — 署名のみ
        ========================================================= */
     .colophon {
-      padding: 2.3rem 0 3.3rem;
+      padding: 1.5rem 0 2.3rem;
       border-top: 1px solid var(--line-strong);
-      background:
-        radial-gradient(ellipse 70% 50% at 50% 0%, rgba(28, 32, 27, 0.25) 0%, transparent 70%),
-        var(--bg-deep);
-    }
-
-    .colophon__block + .colophon__block {
-      margin-top: 1.65rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--line);
-    }
-
-    .colophon__title {
-      font-family: var(--font-serif);
-      font-size: 0.96rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      margin: 0 0 0.65rem;
-      color: var(--ink);
-    }
-
-    .colophon__list {
-      margin: 0;
-      padding-left: 1.15rem;
-      font-size: 0.84rem;
-      line-height: 1.78;
-      color: var(--ink-body);
-    }
-
-    .colophon__list li + li {
-      margin-top: 0.4rem;
-    }
-
-    .colophon__list strong {
-      color: var(--ink);
-    }
-
-    .colophon__text {
-      margin: 0;
-      font-size: 0.83rem;
-      line-height: 1.82;
-      color: var(--ink-muted);
+      background: var(--bg-deep);
     }
 
     .colophon__copy {
-      margin-top: 1.75rem;
       font-family: var(--font-mono);
       font-size: 0.74rem;
       color: var(--ink-faint);
@@ -1437,7 +1516,15 @@
       }
 
       .story-paper {
+        padding: 1.65rem 1.1rem 1.85rem;
+      }
+
+      .story-paper.is-open {
         padding: 1.85rem 1.1rem 2.35rem;
+      }
+
+      .story-read-btn {
+        width: 100%;
       }
 
       .story-body {
@@ -2489,11 +2576,11 @@
     </section>
 
     <!-- =========================================================
-         ORIGINAL SHORT STORY — 第1作『おくちゃん』
+         ORIGINAL SHORT STORY — 第1作『おくちゃん』（折りたたみ展開式）
          ========================================================= -->
     <section class="story-section" id="story-01" aria-labelledby="story-title">
       <div class="wrap">
-        <article class="story-paper">
+        <article class="story-paper" id="storyPaper">
           <header class="story-header">
             <div class="story-kicker">ORIGINAL SHORT STORY — 01</div>
             <h2 class="story-title" id="story-title">おくちゃん</h2>
@@ -2505,17 +2592,33 @@
             </div>
             <div class="story-meta-row">
               <span>2026.12.12 公開 ／ 読了目安 約7分</span>
-              <div class="size-controls" role="group" aria-label="本文の文字サイズ">
-                <span class="size-controls__label">文字</span>
-                <button type="button" class="size-btn" data-size="sm" aria-pressed="false">小</button>
-                <button type="button" class="size-btn" data-size="md" aria-pressed="true">標準</button>
-                <button type="button" class="size-btn" data-size="lg" aria-pressed="false">大</button>
+              <div class="story-controls" id="storyControls" hidden>
+                <div class="size-controls" role="group" aria-label="本文の文字サイズ">
+                  <span class="size-controls__label">文字</span>
+                  <button type="button" class="size-btn" data-size="sm" aria-pressed="false">小</button>
+                  <button type="button" class="size-btn" data-size="md" aria-pressed="true">標準</button>
+                  <button type="button" class="size-btn" data-size="lg" aria-pressed="false">大</button>
+                </div>
+                <button type="button" class="story-close-inline" id="storyCloseTopBtn">閉じる ×</button>
               </div>
             </div>
           </header>
 
+          <p class="story-opening">押入れの奥行きは、七十八センチしかなかった。</p>
+
+          <div class="story-preview" id="storyPreview">
+            <p class="story-preview__excerpt">何度測っても七十八。けれど記憶の中の「あの子」の顔は、もっと遠くにあったのだ。七十八センチでは、手を伸ばせば届いてしまう。</p>
+            <div class="story-preview__actions">
+              <button type="button" class="story-read-btn" id="storyOpenBtn" aria-expanded="false" aria-controls="storyPanel">
+                <span>『おくちゃん』を読む</span>
+                <span aria-hidden="true">↓</span>
+              </button>
+              <span class="story-preview__hint">押すと本文が開きます（約7分）</span>
+            </div>
+          </div>
+
+          <div class="story-panel" id="storyPanel" hidden>
           <div class="story-body" id="storyBody">
-            <p class="story-opening">押入れの奥行きは、七十八センチしかなかった。</p>
             <p>　巻き尺の爪を奥の板に当てて、床板に沿わせながら、ふすまの敷居の内側まで引いてくる。何度やっても七十八だった。下段の床板にはうっすらと埃が積もっていて、巻き尺の通ったところだけが一本の線になって光っている。</p>
             <p>　おかしい、と思った。おかしいと思ったこと自体が、少し恥ずかしかった。三十四にもなって、押入れの寸法に裏切られたような気がしている。</p>
             <p>　あの子の顔は、もっと遠くにあったのだ。</p>
@@ -2717,34 +2820,22 @@
 
           <footer class="story-end">
             <span>綻びの収集箱 オリジナル短編 第1作</span>
-            <span class="story-end__mark">了</span>
+            <div class="story-end__right">
+              <button type="button" class="story-close-btn" id="storyCloseBottomBtn">本文を折りたたむ ↑</button>
+              <span class="story-end__mark">了</span>
+            </div>
           </footer>
+          </div>
         </article>
       </div>
     </section>
   </main>
 
   <!-- =========================================================
-       Quiet Footer — 第1回の観測メモ & 著作権方針
+       Minimal Footer
        ========================================================= -->
   <footer class="colophon">
     <div class="wrap">
-      <div class="colophon__block">
-        <h2 class="colophon__title">第1回の観測メモ（2026-12-12）</h2>
-        <ul class="colophon__list">
-          <li><strong>Instagram：</strong>フォロワー体験談を漫画化するカルーセル（@siroyagishugo、@shibatamaa など）と、防犯カメラ風・俯瞰・静止画の不穏さを活かした短尺リールが強い。</li>
-          <li><strong>Threads：</strong>一人称の短い実体験が中心。トイレ・墓地・引っ越し先など日常の場所が舞台になりやすく、連載形式も見られる。</li>
-          <li><strong>X：</strong>心霊写真の拡散力が万単位で突出。話系では漫画リライト・まとめ画像・朗読ショートが回っている。</li>
-        </ul>
-      </div>
-
-      <div class="colophon__block">
-        <h2 class="colophon__title">このページについて（著作権・掲載方針）</h2>
-        <p class="colophon__text">
-          SNS上の投稿は画像・動画・本文を転載せず、「短い要約・一言コメント・元投稿への出典リンク」のみを掲載しています。いいね数は収集時点（2026-12-12）の記録です。オリジナル短編は収集した話題を着想の種として独自に書き下ろしています。
-        </p>
-      </div>
-
       <div class="colophon__copy">
         <span class="colophon__brand">綻びの収集箱 <span class="colophon__sub" lang="en">— THINGS THAT SHOULD NOT BE THERE</span> <span class="colophon__sub" lang="zh-Hant">/ 不該存在的東西</span></span>
         <span>ISSUE #01 / 2026-12-12</span>
@@ -2763,6 +2854,15 @@
       var sizeButtons = Array.prototype.slice.call(document.querySelectorAll('.size-btn'));
       var root = document.documentElement;
 
+      var storySection = document.getElementById('story-01');
+      var storyPaper = document.getElementById('storyPaper');
+      var storyPreview = document.getElementById('storyPreview');
+      var storyPanel = document.getElementById('storyPanel');
+      var storyControls = document.getElementById('storyControls');
+      var storyOpenBtn = document.getElementById('storyOpenBtn');
+      var storyCloseTopBtn = document.getElementById('storyCloseTopBtn');
+      var storyCloseBottomBtn = document.getElementById('storyCloseBottomBtn');
+
       var sizeMap = {
         sm: '0.95rem',
         md: '1.04rem',
@@ -2779,6 +2879,39 @@
           });
         });
       });
+
+      function setStoryOpen(isOpen, scrollBack) {
+        if (!storyPaper || !storyPanel || !storyPreview) return;
+        storyPaper.classList.toggle('is-open', isOpen);
+        storyPanel.hidden = !isOpen;
+        storyPreview.hidden = isOpen;
+        if (storyControls) {
+          storyControls.hidden = !isOpen;
+        }
+        if (storyOpenBtn) {
+          storyOpenBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
+        if (!isOpen && scrollBack && storySection) {
+          storySection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        onScroll();
+      }
+
+      if (storyOpenBtn) {
+        storyOpenBtn.addEventListener('click', function () {
+          setStoryOpen(true, false);
+        });
+      }
+      if (storyCloseTopBtn) {
+        storyCloseTopBtn.addEventListener('click', function () {
+          setStoryOpen(false, false);
+        });
+      }
+      if (storyCloseBottomBtn) {
+        storyCloseBottomBtn.addEventListener('click', function () {
+          setStoryOpen(false, true);
+        });
+      }
 
       function onScroll() {
         var scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
