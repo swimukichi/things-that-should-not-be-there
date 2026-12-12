@@ -1,0 +1,2824 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="綻びの収集箱（THINGS THAT SHOULD NOT BE THERE / 不該存在的東西）。見慣れた日常に混ざる小さな違和感。SNSで話題の怖い話・ホラー映像・心霊写真を要約と出典リンクで辿り、オリジナル短編『おくちゃん』まで一本道で読めるホラーアーカイブ。">
+  <title>綻びの収集箱 — THINGS THAT SHOULD NOT BE THERE</title>
+  <style>
+    /* =========================================================
+       Design System — 静かに不気味な暗がり（和室の隙間 × 監視記録）
+       単色の真っ黒を避け、湿気・ざらつき・にじみ・影の層で質感を作る。
+       外部画像ゼロ・CSS/SVGのみ・高コントラストで読みやすさを維持。
+       ========================================================= */
+    :root {
+      /* Base dark walls — 湿った炭色・古い和室の暗がり */
+      --bg: #0b0c0b;
+      --bg-deep: #070807;
+      --bg-alt: #0f110f;
+
+      /* Card & paper surfaces */
+      --surface: #141614;
+      --surface-raised: #191b19;
+      --surface-quiet: #101210;
+      --surface-story: #131312;
+
+      /* High-contrast readable ink (WCAG AA/AAA) */
+      --ink: #eee9de;
+      --ink-body: #cec8ba;
+      --ink-muted: #9e988c;
+      --ink-faint: #847e73;
+
+      /* Structural hairlines */
+      --line: #282b27;
+      --line-strong: #464943;
+      --line-soft: #1f211e;
+
+      /* Quiet horror crimson — 暗室灯・乾いた朱・REC灯 */
+      --red: #c42329;
+      --red-bright: #e44b51;
+      --red-dark: #7d1418;
+      --red-tint: #1d1112;
+      --red-border: #6e2327;
+      --red-glow: rgba(196, 35, 41, 0.24);
+
+      /* Subtle CCTV night-vision phosphor tint */
+      --cam: #89a08b;
+      --cam-dim: rgba(137, 160, 139, 0.22);
+
+      --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+      --font-serif: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "BIZ UDMincho", "MS PMincho", Georgia, serif;
+      --font-serif-tc: "Hiragino Mincho ProN", "Songti TC", "Noto Serif TC", "Noto Serif CJK TC", "Yu Mincho", "PMingLiU", "BIZ UDMincho", Georgia, serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+      --col-max: 700px;
+      --story-size: 1.04rem;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--ink);
+      -webkit-text-size-adjust: 100%;
+      color-scheme: dark;
+    }
+
+    body {
+      margin: 0;
+      position: relative;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--ink);
+      /* 単色黒にしない：湿った染み・暗がり・古い壁のムラを多重グラデーションで構成 */
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 85% 42% at 15% 6%, rgba(44, 52, 42, 0.34) 0%, transparent 62%),
+        radial-gradient(ellipse 65% 38% at 88% 18%, rgba(92, 18, 22, 0.20) 0%, transparent 58%),
+        radial-gradient(ellipse 70% 45% at 22% 52%, rgba(30, 35, 29, 0.28) 0%, transparent 65%),
+        radial-gradient(ellipse 75% 40% at 80% 78%, rgba(74, 15, 19, 0.16) 0%, transparent 60%),
+        repeating-linear-gradient(
+          90deg,
+          transparent 0px,
+          transparent 47px,
+          rgba(255, 255, 255, 0.012) 48px
+        ),
+        linear-gradient(180deg, #0d0f0d 0%, #0b0c0b 38%, #090a09 72%, #070707 100%);
+      background-attachment: scroll;
+      min-height: 100vh;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       Global Atmospheric Overlays (Film Grain & Vignette)
+       背景と端にだけ不気味さを宿し、文字のコントラストは殺さない
+       ========================================================= */
+    .atmo-grain {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      pointer-events: none;
+      opacity: 0.055;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      background-size: 180px 180px;
+    }
+
+    .atmo-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 115;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 78% 72% at 50% 45%, transparent 52%, rgba(3, 4, 3, 0.62) 100%),
+        linear-gradient(90deg, rgba(2, 3, 2, 0.42) 0%, transparent 12%, transparent 88%, rgba(2, 3, 2, 0.42) 100%);
+    }
+
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 8px rgba(228, 75, 81, 0.85); }
+      50% { opacity: 0.28; box-shadow: 0 0 2px rgba(228, 75, 81, 0.2); }
+    }
+
+    @keyframes shadowBreathe {
+      0%, 100% { opacity: 0.82; }
+      50% { opacity: 1; }
+    }
+
+    @keyframes scanDrift {
+      0% { transform: translateY(-100%); opacity: 0; }
+      10% { opacity: 0.35; }
+      90% { opacity: 0.25; }
+      100% { transform: translateY(420%); opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--red-bright);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--red);
+      color: #ffffff;
+      padding: 0.6rem 1rem;
+      z-index: 200;
+    }
+    .skip-link:focus {
+      left: 0.75rem;
+      top: 0.75rem;
+    }
+
+    /* Reading Progress Hairline */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      z-index: 160;
+      background: rgba(255, 255, 255, 0.04);
+      pointer-events: none;
+    }
+    .progress-bar__fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--red-dark), var(--red-bright));
+      box-shadow: 0 0 10px var(--red-glow);
+      transition: width 70ms linear;
+    }
+
+    /* Single-Column Container */
+    .wrap {
+      width: 100%;
+      max-width: var(--col-max);
+      margin: 0 auto;
+      padding: 0 1.15rem;
+      position: relative;
+    }
+
+    /* =========================================================
+       Minimal Top Bar — 監視端末・記録ヘッダー風
+       ========================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 130;
+      background: rgba(11, 12, 11, 0.9);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .topbar__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      min-height: 50px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: var(--font-serif);
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      color: var(--ink);
+    }
+
+    .brand__dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red-bright);
+      display: inline-block;
+      flex-shrink: 0;
+      animation: recPulse 2.8s ease-in-out infinite;
+    }
+
+    .topbar__jump {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-body);
+      padding: 0.28rem 0.65rem;
+      border: 1px solid var(--red-border);
+      background: rgba(29, 17, 18, 0.85);
+      border-radius: 2px;
+      transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+      white-space: nowrap;
+    }
+
+    .topbar__jump:hover {
+      border-color: var(--red-bright);
+      background: var(--red-dark);
+      color: #ffffff;
+    }
+
+    /* =========================================================
+       First View / Haunted Archive Hero
+       監視カメラの枠 × ふすまの隙間から覗く影 × 何のサイトか一目で分かる構成
+       ========================================================= */
+    .hero {
+      position: relative;
+      padding: 1.5rem 0 2.4rem;
+      border-bottom: 1px solid var(--line-strong);
+      background:
+        radial-gradient(ellipse 90% 55% at 50% 0%, rgba(112, 22, 26, 0.16) 0%, transparent 65%),
+        radial-gradient(circle at 82% 85%, rgba(40, 48, 39, 0.25) 0%, transparent 50%),
+        linear-gradient(180deg, rgba(16, 18, 16, 0.75) 0%, rgba(9, 10, 9, 0.92) 100%);
+      overflow: hidden;
+    }
+
+    /* Subtle dark vertical fusuma frame accent lines behind hero */
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 3px,
+          rgba(0, 0, 0, 0.16) 4px
+        );
+      opacity: 0.45;
+    }
+
+    /* CCTV Telemetry Bar */
+    .cam-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.4rem 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: var(--cam);
+      padding: 0.35rem 0.6rem;
+      margin-bottom: 0.9rem;
+      background: rgba(8, 10, 8, 0.78);
+      border: 1px solid var(--line);
+      border-left: 2px solid var(--red);
+    }
+
+    .cam-hud__rec {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .cam-hud__dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red-bright);
+      animation: recPulse 1.9s ease-in-out infinite;
+    }
+
+    .cam-hud__time {
+      color: var(--cam);
+      font-weight: 400;
+    }
+
+    .cam-hud__scope {
+      color: var(--ink-body);
+      font-family: var(--font-sans);
+      font-size: 0.73rem;
+      letter-spacing: 0.04em;
+    }
+
+    /* Fusuma Gap & Closet Shadow Visual Stage */
+    .peep-stage {
+      position: relative;
+      margin: 0 0 1.25rem;
+      border: 1px solid #30332e;
+      background: #040504;
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.75),
+        inset 0 0 30px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+    }
+
+    /* Subtle moving scan sweep inside camera window */
+    .peep-stage::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 28%;
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(137, 160, 139, 0.04) 48%,
+        rgba(228, 75, 81, 0.06) 52%,
+        transparent 100%
+      );
+      pointer-events: none;
+      animation: scanDrift 9.5s linear infinite;
+    }
+
+    .peep-stage__svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .peep-stage__figure {
+      animation: shadowBreathe 7s ease-in-out infinite;
+    }
+
+    .peep-stage__cap {
+      position: absolute;
+      left: 0.65rem;
+      right: 0.65rem;
+      bottom: 0.45rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      letter-spacing: 0.09em;
+      color: rgba(212, 206, 194, 0.76);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+      pointer-events: none;
+    }
+
+    .peep-stage__cap-alert {
+      color: #f0686d;
+      font-weight: 700;
+    }
+
+    /* Trilingual Site Title Masthead — 日本語を主、英・繁を静かな副題として組む */
+    .hero-masthead {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.75rem 1.35rem;
+      align-items: stretch;
+      padding: 1.05rem 0.25rem 1.12rem 0;
+      margin: 0 0 1.15rem;
+      border-top: 1px solid var(--line-strong);
+      border-bottom: 1px solid var(--line);
+      background:
+        radial-gradient(ellipse 68% 95% at 14% 52%, rgba(168, 28, 34, 0.14) 0%, transparent 72%);
+    }
+
+    .hero-masthead::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: 0;
+      width: 68px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--red-bright), var(--red-dark));
+    }
+
+    .hero-masthead__main {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .hero-masthead__en {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: var(--font-mono);
+      font-size: clamp(0.66rem, 2.05vw, 0.77rem);
+      font-weight: 600;
+      letter-spacing: 0.19em;
+      line-height: 1.5;
+      color: var(--cam);
+      margin: 0 0 0.5rem;
+      text-transform: uppercase;
+    }
+
+    .hero-masthead__en::before {
+      content: "";
+      width: 16px;
+      height: 1px;
+      background: var(--red-bright);
+      flex-shrink: 0;
+      opacity: 0.9;
+    }
+
+    .hero-masthead__ja {
+      font-family: var(--font-serif);
+      font-size: clamp(1.92rem, 8vw, 3.3rem);
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: 0.13em;
+      margin: 0 0 0.78rem;
+      color: #f3eee3;
+      text-shadow:
+        -1px 0 0 rgba(137, 160, 139, 0.2),
+        0 4px 24px rgba(0, 0, 0, 0.92);
+      font-feature-settings: "palt";
+    }
+
+    /* 「綻」の一文字にわずかなズレとにじみを宿す */
+    .hero-masthead__fray {
+      position: relative;
+      display: inline-block;
+      color: #f7f0e6;
+      transform: translateY(0.03em) rotate(-0.8deg);
+      text-shadow:
+        -1.5px 0 0 rgba(137, 160, 139, 0.34),
+        2px 1px 14px rgba(196, 35, 41, 0.58);
+    }
+
+    .hero-masthead__fray::after {
+      content: "";
+      position: absolute;
+      left: -2px;
+      right: 2px;
+      bottom: -0.05em;
+      height: 2px;
+      background: linear-gradient(90deg, var(--red-bright), var(--red-dark) 75%, transparent);
+      transform: skewX(-18deg);
+    }
+
+    .hero-masthead__zh {
+      position: relative;
+      margin: 0;
+      padding: 0.12rem 0 0.12rem 1rem;
+      border-left: 1px solid var(--line-strong);
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      font-family: var(--font-serif-tc);
+      font-size: clamp(0.8rem, 2.2vw, 0.92rem);
+      font-weight: 600;
+      letter-spacing: 0.26em;
+      line-height: 1;
+      color: #bab4a6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+    }
+
+    .hero-masthead__zh::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -1px;
+      width: 1px;
+      height: 22px;
+      background: var(--red-bright);
+    }
+
+    /* Site Identity Tag — 何のサイトか一目で伝える */
+    .hero__meta {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      color: #f4d8d9;
+      margin: 0;
+      background: rgba(125, 20, 24, 0.42);
+      border: 1px solid var(--red-border);
+      padding: 0.22rem 0.65rem;
+    }
+
+    .hero__catch {
+      font-family: var(--font-serif);
+      font-size: clamp(1.42rem, 5.4vw, 2.08rem);
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: 0.05em;
+      margin: 0 0 0.85rem;
+      color: var(--ink);
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85);
+      font-feature-settings: "palt";
+    }
+
+    .hero__shift {
+      position: relative;
+      display: inline-block;
+      color: #f25e64;
+      /* かすかな色収差・にじみ */
+      text-shadow:
+        -1.5px 0 0 rgba(137, 160, 139, 0.28),
+        2px 1px 12px rgba(196, 35, 41, 0.48);
+    }
+
+    .hero__shift::after {
+      content: "";
+      position: absolute;
+      left: -2px;
+      right: -2px;
+      bottom: 0.05em;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--red-bright) 12%, var(--red) 86%, transparent);
+      transform: translateX(3px);
+    }
+
+    .hero__lead {
+      margin: 0 0 1.4rem;
+      font-size: 0.94rem;
+      line-height: 1.82;
+      color: var(--ink-body);
+      max-width: 36em;
+    }
+
+    /* Specimen Teaser Card — 暗い標本箱・調査ファイル風 */
+    .teaser-box {
+      position: relative;
+      background:
+        radial-gradient(circle at 96% 8%, rgba(152, 24, 29, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 8% 95%, rgba(44, 52, 41, 0.25) 0%, transparent 45%),
+        var(--surface);
+      border: 1px solid var(--line-strong);
+      border-top: 2px solid var(--red);
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.55),
+        inset 0 0 26px rgba(0, 0, 0, 0.45);
+      padding: 1.1rem 1.15rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1rem;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Viewfinder corner ticks on teaser card */
+    .teaser-box::before,
+    .teaser-box::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+    }
+    .teaser-box::before {
+      bottom: -1px;
+      left: -1px;
+      border-bottom: 2px solid var(--red-border);
+      border-left: 2px solid var(--red-border);
+    }
+    .teaser-box::after {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 2px solid var(--red-border);
+      border-right: 2px solid var(--red-border);
+    }
+
+    .teaser-box__label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--red-bright);
+      margin: 0 0 0.65rem;
+    }
+
+    .teaser-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .teaser-list li {
+      display: flex;
+      align-items: baseline;
+      gap: 0.55rem;
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      font-weight: 700;
+      line-height: 1.48;
+      color: var(--ink);
+    }
+
+    .teaser-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.1rem 0.44rem;
+      background: #232622;
+      border: 1px solid #3c403a;
+      color: var(--ink);
+      flex-shrink: 0;
+      letter-spacing: 0.03em;
+    }
+
+    .teaser-tag--red {
+      background: var(--red);
+      border-color: var(--red-bright);
+      color: #ffffff;
+    }
+
+    .teaser-diagram {
+      width: 118px;
+      flex-shrink: 0;
+      padding-left: 0.9rem;
+      border-left: 1px dashed var(--line-strong);
+    }
+
+    .teaser-diagram svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .hero__actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem 0.95rem;
+    }
+
+    .hero__start {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(180deg, #b82026 0%, #89151a 100%);
+      padding: 0.75rem 1.3rem;
+      border: 1px solid #e04d53;
+      box-shadow: 0 6px 20px rgba(196, 35, 41, 0.28);
+      transition: background 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+    }
+
+    .hero__start:hover {
+      background: linear-gradient(180deg, #cf262c 0%, #9b181d 100%);
+      box-shadow: 0 8px 24px rgba(224, 77, 83, 0.38);
+      transform: translateY(-1px);
+    }
+
+    .hero__hint {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    /* =========================================================
+       Chapter Dividers — 一本道の緩急と不気味な区切り
+       ========================================================= */
+    .chapter {
+      padding: 2.7rem 0 0.5rem;
+      position: relative;
+    }
+
+    /* Quietly darken deeper down the archive */
+    .chapter--deep {
+      background: linear-gradient(180deg, transparent 0%, rgba(4, 5, 4, 0.55) 28%, rgba(5, 4, 4, 0.78) 100%);
+    }
+
+    .motif-strip {
+      margin-bottom: 1.25rem;
+      border: 1px solid var(--line);
+      background: #080908;
+      overflow: hidden;
+      position: relative;
+      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+    }
+
+    .motif-strip svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .chapter-head {
+      margin-bottom: 1.4rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--line-strong);
+      position: relative;
+    }
+
+    .chapter-head::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 72px;
+      height: 2px;
+      background: var(--red);
+    }
+
+    .chapter-head__num {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--red-bright);
+      margin-bottom: 0.3rem;
+    }
+
+    .chapter-head__title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.32rem, 5vw, 1.66rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.38;
+      margin: 0 0 0.35rem;
+      color: var(--ink);
+    }
+
+    .chapter-head__sub {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    /* =========================================================
+       Hook-First Curation Cards — 読みやすさ最優先の暗い記録カード
+       ========================================================= */
+    .feed {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .card {
+      position: relative;
+      background:
+        radial-gradient(ellipse 90% 80% at 100% 0%, rgba(36, 42, 34, 0.16) 0%, transparent 55%),
+        var(--surface);
+      border: 1px solid var(--line);
+      padding: 1.15rem 1.2rem 1rem;
+      box-shadow:
+        0 4px 16px rgba(0, 0, 0, 0.32),
+        inset 0 0 24px rgba(0, 0, 0, 0.28);
+      transition: border-color 160ms ease, background-color 160ms ease;
+    }
+
+    .card:hover {
+      border-color: #4b4f47;
+      background-color: var(--surface-raised);
+    }
+
+    /* Top 3 Feature Cards — 証拠写真・監視ファイル風の強調 */
+    .card--top {
+      background:
+        radial-gradient(circle at 96% 12%, rgba(168, 28, 34, 0.15) 0%, transparent 42%),
+        linear-gradient(180deg, #1a1b19 0%, #141514 100%);
+      border: 1px solid #3c3e39;
+      border-top: 3px solid var(--red);
+      box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.5),
+        inset 0 0 28px rgba(0, 0, 0, 0.42);
+      padding: 1.3rem 1.25rem 1.05rem;
+    }
+
+    .card--top::before,
+    .card--top::after {
+      content: "";
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      pointer-events: none;
+    }
+    .card--top::before {
+      bottom: 6px;
+      left: 6px;
+      border-bottom: 1px solid rgba(228, 75, 81, 0.45);
+      border-left: 1px solid rgba(228, 75, 81, 0.45);
+    }
+    .card--top::after {
+      bottom: 6px;
+      right: 6px;
+      border-bottom: 1px solid rgba(228, 75, 81, 0.45);
+      border-right: 1px solid rgba(228, 75, 81, 0.45);
+    }
+
+    /* Quiet Tier Cards — 暗がりに沈む小粒で生々しい後半 */
+    .card--quiet {
+      background: var(--surface-quiet);
+      border: 1px solid #222421;
+      border-left: 3px solid #3c3732;
+      padding: 1.02rem 1.12rem 0.92rem;
+      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .card--quiet:hover {
+      border-left-color: var(--red);
+    }
+
+    /* Card #35 — 短編『おくちゃん』へ繋がる着想カード */
+    .card--origin {
+      background:
+        radial-gradient(ellipse 65% 75% at 92% 18%, rgba(180, 28, 34, 0.26) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 60% at 10% 90%, rgba(10, 8, 8, 0.7) 0%, transparent 60%),
+        var(--red-tint);
+      border: 1px solid #a82b31;
+      border-left: 4px solid var(--red-bright);
+      box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.65),
+        0 0 28px rgba(196, 35, 41, 0.14);
+      padding: 1.35rem 1.25rem 1.12rem;
+    }
+
+    .card__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .card__left {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .card__index {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--red-bright);
+      letter-spacing: 0.06em;
+    }
+
+    .card__likes {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 0.12rem 0.48rem;
+      background: #232622;
+      border: 1px solid #3c403a;
+      color: var(--ink);
+      letter-spacing: 0.02em;
+    }
+
+    .card--top .card__likes {
+      background: rgba(196, 35, 41, 0.22);
+      border-color: var(--red-border);
+      color: #ffdbdc;
+    }
+
+    .card__likes--mid {
+      background: #1b1d1b;
+      color: var(--ink-body);
+      border: 1px solid var(--line);
+    }
+
+    .card__likes--quiet {
+      background: transparent;
+      border: none;
+      color: var(--ink-muted);
+      padding: 0;
+      font-weight: 600;
+    }
+
+    .card__likes--origin {
+      background: var(--red);
+      border-color: var(--red-bright);
+      color: #ffffff;
+    }
+
+    .card__kind {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--cam);
+      letter-spacing: 0.04em;
+      opacity: 0.85;
+    }
+
+    /* THE HOOK — いちばん大きく、はっきり読ませる */
+    .card__hook {
+      font-family: var(--font-serif);
+      font-size: clamp(1.14rem, 4.3vw, 1.32rem);
+      font-weight: 700;
+      line-height: 1.46;
+      letter-spacing: 0.02em;
+      margin: 0 0 0.52rem;
+      color: var(--ink);
+      font-feature-settings: "palt";
+    }
+
+    .card--top .card__hook {
+      font-size: clamp(1.24rem, 4.8vw, 1.46rem);
+      color: #f5f0e6;
+    }
+
+    .card--origin .card__hook {
+      font-size: clamp(1.24rem, 4.7vw, 1.45rem);
+      color: #fff2f2;
+    }
+
+    /* Concise Summary */
+    .card__summary {
+      margin: 0 0 0.52rem;
+      font-size: 0.89rem;
+      line-height: 1.7;
+      color: var(--ink-body);
+    }
+
+    /* Quiet 1-line comment */
+    .card__note {
+      margin: 0 0 0.78rem;
+      padding-left: 0.7rem;
+      border-left: 2px solid #3a3d38;
+      font-size: 0.83rem;
+      line-height: 1.62;
+      color: var(--ink-muted);
+    }
+
+    .card--origin .card__note {
+      border-left-color: var(--red-bright);
+      color: #e4d8d4;
+    }
+
+    /* Subtle Source Footer */
+    .card__foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-top: 0.58rem;
+      border-top: 1px solid var(--line-soft);
+      font-size: 0.76rem;
+      color: var(--ink-faint);
+    }
+
+    .card--origin .card__foot {
+      border-top-color: rgba(168, 43, 49, 0.35);
+    }
+
+    .card__author {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-faint);
+      overflow-wrap: anywhere;
+    }
+
+    .card__source {
+      color: var(--ink-muted);
+      text-decoration: underline;
+      text-decoration-color: #4f524c;
+      text-underline-offset: 3px;
+      white-space: nowrap;
+      transition: color 140ms ease, text-decoration-color 140ms ease;
+    }
+
+    .card__source:hover {
+      color: var(--red-bright);
+      text-decoration-color: var(--red-bright);
+    }
+
+    /* =========================================================
+       Bridge from #35 into Original Short Story — 押入れの隙間へ
+       ========================================================= */
+    .story-bridge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2.2rem 0 1.6rem;
+      text-align: center;
+    }
+
+    .story-bridge__slit {
+      width: 140px;
+      margin-bottom: 0.9rem;
+    }
+
+    .story-bridge__slit svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .story-bridge__text {
+      font-family: var(--font-serif);
+      font-size: 0.94rem;
+      color: #f0767b;
+      letter-spacing: 0.1em;
+      margin: 0;
+    }
+
+    /* =========================================================
+       Original Short Story — 『おくちゃん』
+       長文でも目が疲れない暗い和紙の質感 × 押入れの暗がりフレーム
+       ========================================================= */
+    .story-section {
+      padding: 0 0 3.4rem;
+      background: linear-gradient(180deg, rgba(5, 4, 4, 0.78) 0%, #070807 100%);
+    }
+
+    .story-paper {
+      position: relative;
+      background:
+        radial-gradient(ellipse 80% 18% at 50% 0%, rgba(125, 20, 24, 0.14) 0%, transparent 70%),
+        radial-gradient(ellipse 90% 15% at 50% 100%, rgba(0, 0, 0, 0.45) 0%, transparent 75%),
+        var(--surface-story);
+      border: 1px solid #32312e;
+      border-top: 4px solid var(--red);
+      padding: 2.4rem clamp(1.25rem, 5.5vw, 3.1rem) 3rem;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.72),
+        inset 0 0 48px rgba(0, 0, 0, 0.45);
+    }
+
+    .story-header {
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid #2b2a27;
+    }
+
+    .story-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--red-bright);
+      margin-bottom: 0.75rem;
+    }
+
+    .story-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.15rem, 8vw, 3.1rem);
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      line-height: 1.25;
+      margin: 0 0 0.75rem;
+      color: #f4efe4;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.8);
+    }
+
+    .story-origin-note {
+      margin: 0 0 1.15rem;
+      font-size: 0.83rem;
+      color: var(--ink-muted);
+    }
+
+    .story-ruler {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin: 0 0 1.1rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      color: var(--red-bright);
+      opacity: 0.85;
+    }
+
+    .story-ruler__line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--red-border), rgba(110, 35, 39, 0.18));
+    }
+
+    .story-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      font-size: 0.77rem;
+      color: var(--ink-faint);
+    }
+
+    .size-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .size-controls__label {
+      margin-right: 0.2rem;
+      font-size: 0.72rem;
+      color: var(--ink-faint);
+    }
+
+    .size-btn {
+      appearance: none;
+      font-family: var(--font-sans);
+      font-size: 0.73rem;
+      min-width: 1.95rem;
+      padding: 0.18rem 0.45rem;
+      border: 1px solid #353531;
+      background: #1a1a18;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+    }
+
+    .size-btn:hover {
+      border-color: #605f58;
+      color: var(--ink);
+    }
+
+    .size-btn[aria-pressed="true"] {
+      background: var(--red);
+      border-color: var(--red-bright);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    /* 冒頭の一文を主役として見せる */
+    .story-opening {
+      font-family: var(--font-serif);
+      font-size: clamp(1.26rem, 4.6vw, 1.56rem);
+      font-weight: 700;
+      line-height: 1.65;
+      letter-spacing: 0.05em;
+      color: #f5f0e5;
+      margin: 0 0 1.6rem;
+      padding: 0.4rem 0 0.4rem 1.05rem;
+      border-left: 3.5px solid var(--red-bright);
+      background: linear-gradient(90deg, rgba(196, 35, 41, 0.10) 0%, transparent 72%);
+      text-indent: 0;
+    }
+
+    .story-body {
+      font-family: var(--font-serif);
+      font-size: var(--story-size);
+      line-height: 2.08;
+      letter-spacing: 0.045em;
+      color: #e4ded1;
+      line-break: strict;
+      overflow-wrap: anywhere;
+    }
+
+    .story-body p {
+      margin: 0 0 0.65em;
+    }
+
+    .story-body p.story-opening {
+      margin: 0 0 1.5em;
+      line-height: 1.65;
+    }
+
+    .story-body p.pause-before {
+      margin-top: 2.2em;
+    }
+
+    .scene-break {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.9rem;
+      color: var(--red-bright);
+      margin: 2.4em 0;
+      font-size: 0.88rem;
+      user-select: none;
+    }
+
+    .scene-break::before,
+    .scene-break::after {
+      content: "";
+      width: 44px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #4a2729, transparent);
+    }
+
+    .story-end {
+      margin-top: 2.6rem;
+      padding-top: 1.3rem;
+      border-top: 1px solid #2b2a27;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .story-end__mark {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: 0.1em;
+      color: #f4d4d5;
+      border: 1px solid var(--red-border);
+      background: rgba(125, 20, 24, 0.25);
+      padding: 0.14rem 0.5rem;
+    }
+
+    /* =========================================================
+       Quiet Colophon / Field Notes & Copyright Policy
+       ========================================================= */
+    .colophon {
+      padding: 2.3rem 0 3.3rem;
+      border-top: 1px solid var(--line-strong);
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 0%, rgba(28, 32, 27, 0.25) 0%, transparent 70%),
+        var(--bg-deep);
+    }
+
+    .colophon__block + .colophon__block {
+      margin-top: 1.65rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .colophon__title {
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      margin: 0 0 0.65rem;
+      color: var(--ink);
+    }
+
+    .colophon__list {
+      margin: 0;
+      padding-left: 1.15rem;
+      font-size: 0.84rem;
+      line-height: 1.78;
+      color: var(--ink-body);
+    }
+
+    .colophon__list li + li {
+      margin-top: 0.4rem;
+    }
+
+    .colophon__list strong {
+      color: var(--ink);
+    }
+
+    .colophon__text {
+      margin: 0;
+      font-size: 0.83rem;
+      line-height: 1.82;
+      color: var(--ink-muted);
+    }
+
+    .colophon__copy {
+      margin-top: 1.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-faint);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.45rem 0.85rem;
+    }
+
+    .colophon__brand {
+      color: var(--ink-muted);
+    }
+
+    .colophon__sub {
+      color: var(--ink-faint);
+      letter-spacing: 0.06em;
+    }
+
+    /* Back to Top */
+    .back-top {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--red-border);
+      background: rgba(16, 17, 16, 0.92);
+      color: var(--ink);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      z-index: 135;
+    }
+
+    .back-top.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .back-top:hover {
+      background: var(--red);
+      border-color: var(--red-bright);
+      color: #ffffff;
+    }
+
+    /* =========================================================
+       Mobile Fine-Tuning
+       ========================================================= */
+    @media (max-width: 600px) {
+      .hero {
+        padding: 1.15rem 0 1.85rem;
+      }
+
+      .cam-hud {
+        font-size: 0.67rem;
+        padding: 0.3rem 0.5rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .hero-masthead {
+        gap: 0.6rem 0.85rem;
+        padding: 0.9rem 0.1rem 0.95rem 0;
+        margin-bottom: 0.95rem;
+      }
+
+      .hero-masthead__en {
+        letter-spacing: 0.13em;
+        margin-bottom: 0.42rem;
+      }
+
+      .hero-masthead__ja {
+        letter-spacing: 0.1em;
+        margin-bottom: 0.65rem;
+      }
+
+      .hero-masthead__zh {
+        padding-left: 0.72rem;
+        letter-spacing: 0.2em;
+      }
+
+      .hero__meta {
+        font-size: 0.71rem;
+        padding: 0.2rem 0.55rem;
+      }
+
+      .peep-stage {
+        margin-bottom: 1rem;
+      }
+
+      .peep-stage__cap {
+        font-size: 0.6rem;
+        bottom: 0.32rem;
+      }
+
+      .teaser-box {
+        grid-template-columns: 1fr;
+        gap: 0.85rem;
+        padding: 0.95rem 1rem;
+      }
+
+      .teaser-diagram {
+        width: 100%;
+        padding-left: 0;
+        padding-top: 0.75rem;
+        border-left: none;
+        border-top: 1px dashed var(--line-strong);
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+      }
+
+      .teaser-diagram svg {
+        width: 108px;
+        flex-shrink: 0;
+      }
+
+      .teaser-diagram__cap {
+        display: block;
+      }
+
+      .card {
+        padding: 1rem 1rem 0.92rem;
+      }
+
+      .card--top,
+      .card--origin {
+        padding: 1.12rem 1.05rem 0.96rem;
+      }
+
+      .story-paper {
+        padding: 1.85rem 1.1rem 2.35rem;
+      }
+
+      .story-body {
+        line-height: 2;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .hero-masthead {
+        grid-template-columns: 1fr;
+        gap: 0.65rem;
+      }
+
+      .hero-masthead__zh {
+        writing-mode: horizontal-tb;
+        text-orientation: mixed;
+        border-left: none;
+        border-top: 1px solid var(--line);
+        padding: 0.52rem 0 0;
+        justify-content: flex-start;
+        letter-spacing: 0.24em;
+      }
+
+      .hero-masthead__zh::before {
+        top: -1px;
+        left: 0;
+        width: 28px;
+        height: 1px;
+      }
+    }
+
+    @media (min-width: 601px) {
+      .teaser-diagram__cap {
+        display: none;
+      }
+    }
+
+    .teaser-diagram__cap {
+      font-size: 0.74rem;
+      line-height: 1.55;
+      color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body id="top">
+  <!-- Subtle ambient grain & vignette (CSS/SVG only) -->
+  <div class="atmo-grain" aria-hidden="true"></div>
+  <div class="atmo-vignette" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#item-01">本編へ移動</a>
+
+  <div class="progress-bar" aria-hidden="true">
+    <div class="progress-bar__fill" id="progressFill"></div>
+  </div>
+
+  <!-- Minimal Top Bar -->
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="brand" href="#top">
+        <span class="brand__dot" aria-hidden="true"></span>
+        <span>綻びの収集箱</span>
+      </a>
+      <a class="topbar__jump" href="#story-01">短編『おくちゃん』↓</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- =========================================================
+         FIRST VIEW — 綻びの収集箱（3言語タイトル・ふすまの隙間・監視記録）
+         ========================================================= -->
+    <section class="hero" aria-label="導入">
+      <div class="wrap">
+        <!-- Surveillance / Archive Telemetry -->
+        <div class="cam-hud" aria-label="記録情報">
+          <span class="cam-hud__rec">
+            <span class="cam-hud__dot" aria-hidden="true"></span>
+            <span>REC</span>
+            <span class="cam-hud__time" id="camClock">2026.12.12 02:14:07</span>
+          </span>
+          <span class="cam-hud__scope">第1回収集｜ホラー35件＋短編1作</span>
+        </div>
+
+        <!-- Trilingual Site Title Masthead -->
+        <div class="hero-masthead">
+          <div class="hero-masthead__main">
+            <p class="hero-masthead__en" lang="en">THINGS THAT SHOULD NOT BE THERE</p>
+            <h1 class="hero-masthead__ja"><span class="hero-masthead__fray">綻</span>びの収集箱</h1>
+            <div class="hero__meta">SNSホラー収集アーカイブ（35件）＋ オリジナル怪談短編（1作）</div>
+          </div>
+          <p class="hero-masthead__zh" lang="zh-Hant">不該存在的東西</p>
+        </div>
+
+        <!-- Eerie Visual Motif: Parted Fusuma Doors, Closet Darkness & Blurred Spirit Silhouette -->
+        <figure class="peep-stage" aria-hidden="true">
+          <svg class="peep-stage__svg" viewBox="0 0 600 205" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- Closet interior dark depth -->
+              <radialGradient id="closetVoid" cx="50%" cy="46%" r="60%">
+                <stop offset="0%" stop-color="#131614"/>
+                <stop offset="48%" stop-color="#070807"/>
+                <stop offset="100%" stop-color="#020202"/>
+              </radialGradient>
+              <!-- Damp aged fusuma paper -->
+              <linearGradient id="fusumaL" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#151513"/>
+                <stop offset="68%" stop-color="#1f1e1a"/>
+                <stop offset="100%" stop-color="#12110f"/>
+              </linearGradient>
+              <linearGradient id="fusumaR" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#11100e"/>
+                <stop offset="32%" stop-color="#1d1c18"/>
+                <stop offset="100%" stop-color="#131311"/>
+              </linearGradient>
+              <!-- Damp stain near bottom of doors -->
+              <radialGradient id="dampStainL" cx="35%" cy="92%" r="55%">
+                <stop offset="0%" stop-color="#2a2219" stop-opacity="0.45"/>
+                <stop offset="60%" stop-color="#171410" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#171410" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="redCorner" cx="85%" cy="88%" r="48%">
+                <stop offset="0%" stop-color="#a81d23" stop-opacity="0.26"/>
+                <stop offset="100%" stop-color="#a81d23" stop-opacity="0"/>
+              </radialGradient>
+              <!-- Inner shadow cast by parted doors -->
+              <linearGradient id="gapShadowL" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#000000" stop-opacity="0.92"/>
+                <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="gapShadowR" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#000000" stop-opacity="0"/>
+                <stop offset="100%" stop-color="#000000" stop-opacity="0.92"/>
+              </linearGradient>
+              <!-- Spirit photo blur filters -->
+              <filter id="spiritBlur" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="5.2"/>
+              </filter>
+              <filter id="softBlur" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="2.1"/>
+              </filter>
+              <!-- CCTV horizontal scanlines -->
+              <pattern id="camScan" width="4" height="4" patternUnits="userSpaceOnUse">
+                <rect width="4" height="1" y="2" fill="#000000" fill-opacity="0.32"/>
+              </pattern>
+            </defs>
+
+            <!-- Deep closet interior behind fusuma -->
+            <rect x="0" y="0" width="600" height="205" fill="url(#closetVoid)"/>
+
+            <!-- Faint wooden wall planks inside the closet -->
+            <g opacity="0.22" stroke="#2c302b" stroke-width="1">
+              <line x1="238" y1="0" x2="238" y2="205"/>
+              <line x1="276" y1="0" x2="276" y2="205"/>
+              <line x1="314" y1="0" x2="314" y2="205"/>
+              <line x1="352" y1="0" x2="352" y2="205"/>
+            </g>
+
+            <!-- Closet middle shelf (中段) dim edge -->
+            <rect x="200" y="136" width="200" height="8" fill="#11100e"/>
+            <line x1="200" y1="136" x2="400" y2="136" stroke="#2c2924" stroke-width="1" opacity="0.6"/>
+
+            <!-- Blurred Spirit Photograph Figure deep inside the gap -->
+            <g class="peep-stage__figure">
+              <!-- Faint pale silhouette leaning from the right dark side -->
+              <g filter="url(#spiritBlur)">
+                <!-- Shoulders / torso fading into darkness -->
+                <path d="M294 138 C295 104, 314 91, 336 91 C358 91, 372 106, 375 138 Z" fill="#9b988d" opacity="0.20"/>
+                <!-- Pale oval face tilted slightly -->
+                <ellipse cx="332" cy="70" rx="22" ry="28" transform="rotate(-5 332 70)" fill="#cec9bc" opacity="0.27"/>
+                <!-- Dark hair mass framing the pale face -->
+                <path d="M308 66 C308 38, 355 37, 356 68 C357 86, 354 102, 349 112 C347 92, 348 76, 344 62 C338 52, 322 52, 317 65 C314 78, 315 95, 311 108 C307 95, 307 80, 308 66 Z" fill="#050605" opacity="0.72"/>
+              </g>
+              <!-- Sunken dark eye sockets & faintest gaze reflection -->
+              <g filter="url(#softBlur)">
+                <ellipse cx="323" cy="69" rx="5.2" ry="3.2" fill="#050505" opacity="0.78"/>
+                <ellipse cx="339" cy="68" rx="5" ry="3.1" fill="#050505" opacity="0.78"/>
+                <circle cx="323.5" cy="68.8" r="1.2" fill="#e6e1d3" opacity="0.34"/>
+                <circle cx="338.8" cy="67.8" r="1.1" fill="#e6e1d3" opacity="0.32"/>
+              </g>
+            </g>
+
+            <!-- Soft depth shadows cast from the doors into the opening -->
+            <rect x="218" y="0" width="38" height="205" fill="url(#gapShadowL)"/>
+            <rect x="336" y="0" width="36" height="205" fill="url(#gapShadowR)"/>
+
+            <!-- Left Fusuma Sliding Door -->
+            <rect x="0" y="0" width="218" height="205" fill="url(#fusumaL)"/>
+            <rect x="0" y="0" width="218" height="205" fill="url(#dampStainL)"/>
+            <!-- Subtle tatami/fusuma horizontal seam & damp flecks -->
+            <line x1="0" y1="64" x2="206" y2="64" stroke="#2c2a24" stroke-width="0.6" opacity="0.4"/>
+            <line x1="0" y1="148" x2="206" y2="148" stroke="#282621" stroke-width="0.6" opacity="0.35"/>
+            <!-- Wooden edge frame (框) -->
+            <rect x="206" y="0" width="12" height="205" fill="#171310"/>
+            <line x1="206" y1="0" x2="206" y2="205" stroke="#2c241d" stroke-width="1"/>
+            <line x1="217.5" y1="0" x2="217.5" y2="205" stroke="#3b3128" stroke-width="1" opacity="0.65"/>
+            <!-- Recessed Fusuma Pull (引手) Left -->
+            <ellipse cx="182" cy="112" rx="9" ry="13.5" fill="#0d0c0a" stroke="#3d372e" stroke-width="1.3"/>
+            <ellipse cx="182" cy="112" rx="5.5" ry="9" fill="#070706" stroke="#26221c" stroke-width="0.8"/>
+
+            <!-- Right Fusuma Sliding Door -->
+            <rect x="372" y="0" width="228" height="205" fill="url(#fusumaR)"/>
+            <rect x="372" y="0" width="228" height="205" fill="url(#redCorner)"/>
+            <line x1="384" y1="64" x2="600" y2="64" stroke="#2c2a24" stroke-width="0.6" opacity="0.4"/>
+            <line x1="384" y1="148" x2="600" y2="148" stroke="#282621" stroke-width="0.6" opacity="0.35"/>
+            <!-- Wooden edge frame (框) -->
+            <rect x="372" y="0" width="12" height="205" fill="#171310"/>
+            <line x1="372.5" y1="0" x2="372.5" y2="205" stroke="#3b3128" stroke-width="1" opacity="0.65"/>
+            <line x1="384" y1="0" x2="384" y2="205" stroke="#2c241d" stroke-width="1"/>
+            <!-- Recessed Fusuma Pull (引手) Right -->
+            <ellipse cx="408" cy="112" rx="9" ry="13.5" fill="#0d0c0a" stroke="#3d372e" stroke-width="1.3"/>
+            <ellipse cx="408" cy="112" rx="5.5" ry="9" fill="#070706" stroke="#26221c" stroke-width="0.8"/>
+
+            <!-- Faint pale fingers wrapped around the edge of the right fusuma frame from inside -->
+            <g class="peep-stage__figure" filter="url(#softBlur)">
+              <rect x="368" y="107" width="12.5" height="4" rx="2" fill="#c7c1b3" opacity="0.28"/>
+              <rect x="367" y="113.5" width="14" height="4" rx="2" fill="#cfc9ba" opacity="0.34"/>
+              <rect x="368" y="120" width="13" height="4" rx="2" fill="#c7c1b3" opacity="0.30"/>
+              <rect x="370" y="126.5" width="10.5" height="3.6" rx="1.8" fill="#bfb9ab" opacity="0.22"/>
+            </g>
+
+            <!-- Subtle Red Focus Bracket around the blurred presence -->
+            <g stroke="#e0464c" stroke-width="1.2" opacity="0.58">
+              <path d="M294 46 L294 37 L303 37"/>
+              <path d="M362 37 L371 37 L371 46"/>
+              <path d="M294 96 L294 105 L303 105"/>
+              <path d="M362 105 L371 105 L371 96"/>
+            </g>
+
+            <!-- CCTV Corner Viewfinder Marks -->
+            <g stroke="#89a08b" stroke-width="1.1" opacity="0.5">
+              <path d="M14 26 L14 14 L26 14"/>
+              <path d="M574 14 L586 14 L586 26"/>
+              <path d="M14 179 L14 191 L26 191"/>
+              <path d="M574 191 L586 191 L586 179"/>
+            </g>
+
+            <!-- Subtle VHS tracking glitch line -->
+            <rect x="0" y="159" width="600" height="2" fill="#e8e2d5" opacity="0.045"/>
+            <rect x="215" y="160" width="175" height="1" fill="#e0464c" opacity="0.22"/>
+
+            <!-- Scanline overlay -->
+            <rect x="0" y="0" width="600" height="205" fill="url(#camScan)"/>
+          </svg>
+          <figcaption class="peep-stage__cap">
+            <span>CAM-01 // 和室・押入の隙間（奥行き78cm）</span>
+            <span class="peep-stage__cap-alert">● 気配検出</span>
+          </figcaption>
+        </figure>
+
+        <p class="hero__catch">
+          見慣れた日常に、<span class="hero__shift">ひとつだけ違和感</span>が混ざっている。
+        </p>
+
+        <p class="hero__lead">
+          SNSで万バズした怖い話・不穏な映像・心霊写真から、まだ数人しか見ていない生々しい体験談まで。
+          日常のほころびを反響の大きい順に一本道で収めたホラーアーカイブです。最後にオリジナル怪談短編『おくちゃん』も置いてあります。
+        </p>
+
+        <div class="teaser-box" aria-label="今回の見どころ">
+          <div>
+            <p class="teaser-box__label">ARCHIVE #01 // 今回の中身を少しだけ</p>
+            <ul class="teaser-list">
+              <li>
+                <span class="teaser-tag">26万</span>
+                <span>夜の自宅リビング。誰もいない暗がり</span>
+              </li>
+              <li>
+                <span class="teaser-tag">2.9万</span>
+                <span>人気教師の口癖「流すぞ」が逮捕で反転</span>
+              </li>
+              <li>
+                <span class="teaser-tag teaser-tag--red">短編</span>
+                <span>押入れの奥行きは、七十八センチしかなかった。</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="teaser-diagram" aria-hidden="true">
+            <svg viewBox="0 0 120 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <filter id="planSmudge" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="3.2"/>
+                </filter>
+              </defs>
+              <!-- 和室と押入れ、裏の無記名区画（ダーク図面） -->
+              <rect x="6" y="8" width="108" height="80" stroke="#7d8278" stroke-width="1.3" fill="#111311"/>
+              <!-- 和室側 -->
+              <text x="16" y="53" fill="#9e988c" font-size="9" font-family="serif">和室</text>
+              <!-- 押入 -->
+              <rect x="58" y="8" width="26" height="80" stroke="#9b988e" stroke-width="1.2" fill="#181a18"/>
+              <line x1="58" y1="8" x2="84" y2="88" stroke="#363934" stroke-width="1"/>
+              <text x="62" y="52" fill="#e8e2d5" font-size="8.5" font-family="serif">押入</text>
+              <!-- 裏の謎の区画 -->
+              <rect x="84" y="8" width="30" height="80" stroke="#c42329" stroke-width="1.3" fill="#211011"/>
+              <ellipse cx="99" cy="46" rx="9" ry="14" fill="#c42329" opacity="0.25" filter="url(#planSmudge)"/>
+              <line x1="88" y1="14" x2="110" y2="36" stroke="#85292d" stroke-width="0.9"/>
+              <line x1="88" y1="30" x2="110" y2="52" stroke="#85292d" stroke-width="0.9"/>
+              <line x1="88" y1="46" x2="110" y2="68" stroke="#85292d" stroke-width="0.9"/>
+              <line x1="88" y1="62" x2="110" y2="84" stroke="#85292d" stroke-width="0.9"/>
+              <!-- 78cm 寸法線 -->
+              <line x1="58" y1="77" x2="84" y2="77" stroke="#e44b51" stroke-width="1.4"/>
+              <line x1="58" y1="73" x2="58" y2="81" stroke="#e44b51" stroke-width="1.4"/>
+              <line x1="84" y1="73" x2="84" y2="81" stroke="#e44b51" stroke-width="1.4"/>
+              <text x="59" y="72" fill="#f0666b" font-size="8" font-family="monospace" font-weight="700">78cm</text>
+            </svg>
+            <span class="teaser-diagram__cap">図面の裏にある、扉のない四角。意味は一番下の短編で。</span>
+          </div>
+        </div>
+
+        <div class="hero__actions">
+          <a class="hero__start" href="#item-01">26万いいねの1本目から読む ↓</a>
+          <span class="hero__hint">そのままスクロールで全35件＋短編まで読めます</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CHAPTER 1 — 最強の11選（1.6万〜26万いいね）
+         ========================================================= -->
+    <section class="chapter" id="item-01" aria-labelledby="ch1-title">
+      <div class="wrap">
+        <header class="chapter-head">
+          <span class="chapter-head__num">PART 01 / TOP 11 // CH-01</span>
+          <h2 class="chapter-head__title" id="ch1-title">まずここから。万バズした最強の11選</h2>
+          <p class="chapter-head__sub">1.6万〜26万いいね。多くの人の指を止めた映像・漫画・心霊写真から。</p>
+        </header>
+
+        <div class="feed">
+          <!-- 01 -->
+          <article class="card card--top">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">01</span>
+                <span class="card__likes">26万いいね</span>
+              </div>
+              <span class="card__kind">Instagram 映像</span>
+            </div>
+            <h3 class="card__hook">夜の自宅リビング。何もないはずの暗がりが、いちばん怖い。</h3>
+            <p class="card__summary">夜の住宅内をリビングからキッチンへと映すショートホラー映像。第1回収集で最多の反響。</p>
+            <p class="card__note">言葉も派手な演出もなく、見慣れた生活空間の薄暗さだけで緊張感を作る構成が強い。</p>
+            <div class="card__foot">
+              <span class="card__author">@sofyank96</span>
+              <a class="card__source" href="https://www.instagram.com/reel/DQtxI7okizS/" target="_blank" rel="noopener noreferrer">Instagramで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 02 -->
+          <article class="card card--top">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">02</span>
+                <span class="card__likes">11万いいね</span>
+              </div>
+              <span class="card__kind">Instagram 映像</span>
+            </div>
+            <h3 class="card__hook">動かないはずの肖像画を、ただ見つめさせられる。</h3>
+            <p class="card__summary">棚に置かれた肖像画へと静かにクローズアップしていくショートホラーリール。</p>
+            <p class="card__note">静止画にじわじわ寄るだけの構図なのに、まばたきした瞬間に変わりそうな不穏さがある。</p>
+            <div class="card__foot">
+              <span class="card__author">@yamachan_sekai777</span>
+              <a class="card__source" href="https://www.instagram.com/reel/DT9ppkSEcvf/" target="_blank" rel="noopener noreferrer">Instagramで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 03 -->
+          <article class="card card--top">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">03</span>
+                <span class="card__likes">4.5万いいね</span>
+              </div>
+              <span class="card__kind">Instagram 映像</span>
+            </div>
+            <h3 class="card__hook">9分割の画面。どこを見ていればいいのか分からない。</h3>
+            <p class="card__summary">画面を9分割し、複数の不気味な映像を並べて見せるコンピレーション形式のリール。</p>
+            <p class="card__note">防犯カメラの監視モニターを一人で覗いているような、冷たく乾いた視線が効いている。</p>
+            <div class="card__foot">
+              <span class="card__author">@yamachan_sekai777</span>
+              <a class="card__source" href="https://www.instagram.com/reel/DTBu4vWE7-m/" target="_blank" rel="noopener noreferrer">Instagramで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 04 -->
+          <article class="card">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">04</span>
+                <span class="card__likes">4.1万いいね</span>
+              </div>
+              <span class="card__kind">Instagram 映像</span>
+            </div>
+            <h3 class="card__hook">なぜ、そんな岩場に一人で立っているのか。</h3>
+            <p class="card__summary">岩場に佇む人物を高い位置からの俯瞰アングルで捉えたホラー映像リール。</p>
+            <p class="card__note">顔を映さず距離を取る俯瞰だからこそ、説明のつかない異様さがくっきり浮かび上がる。</p>
+            <div class="card__foot">
+              <span class="card__author">@yamachan_sekai777</span>
+              <a class="card__source" href="https://www.instagram.com/reel/DT9pMmekbW1/" target="_blank" rel="noopener noreferrer">Instagramで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 05 -->
+          <article class="card">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">05</span>
+                <span class="card__likes">2.9万いいね</span>
+              </div>
+              <span class="card__kind">Instagram 漫画</span>
+            </div>
+            <h3 class="card__hook">人気教師の口癖「流すぞ」の意味が、逮捕ニュースで反転した。</h3>
+            <p class="card__summary">「ちょっと怖い話 #300」。中学の人気教師の口癖が、のちの盗撮逮捕の報道によって別の意味に変わるカルーセル漫画。</p>
+            <p class="card__note">霊ではなく記憶の塗り替えでゾッとさせる、日常のズレ型の傑作。</p>
+            <div class="card__foot">
+              <span class="card__author">@siroyagishugo</span>
+              <a class="card__source" href="https://www.instagram.com/p/DLmYvYgTWKV/" target="_blank" rel="noopener noreferrer">Instagramで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 06 -->
+          <article class="card">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">06</span>
+                <span class="card__likes">25,694いいね</span>
+              </div>
+              <span class="card__kind">X 心霊写真</span>
+            </div>
+            <h3 class="card__hook">語り継がれる有名心霊写真を、映像で振り返る。</h3>
+            <p class="card__summary">よく知られた有名心霊写真を映像形式で紹介したポスト。X収集分で最多の拡散。</p>
+            <p class="card__note">定番の静止画ホラーをテンポよく映像で見せる形式が、Xでは万単位で回っている。</p>
+            <div class="card__foot">
+              <span class="card__author">@godaca_</span>
+              <a class="card__source" href="https://x.com/godaca_/status/2129979814660989256" target="_blank" rel="noopener noreferrer">Xで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 07 -->
+          <article class="card">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">07</span>
+                <span class="card__likes">2.2万いいね</span>
+              </div>
+              <span class="card__kind">Instagram 漫画</span>
+            </div>
+            <h3 class="card__hook">夜の海辺、静かな水面の向こうで起きたこと。</h3>
+            <p class="card__summary">「フォロワーのゾッとする話〜夜釣り〜」。フォロワーから寄せられた夜釣りでの体験談を漫画化した人気シリーズの一篇。</p>
+            <p class="card__note">暗闇と水辺という逃げ場の少ない舞台が、淡々とした漫画のタッチとよく噛み合っている。</p>
+            <div class="card__foot">
+              <span class="card__author">@shibatamaa</span>
+              <a class="card__source" href="https://www.instagram.com/p/DLKNd4VT1et/" target="_blank" rel="noopener noreferrer">Instagramで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 08 -->
+          <article class="card">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">08</span>
+                <span class="card__likes">19,472いいね</span>
+              </div>
+              <span class="card__kind">X パロディ</span>
+            </div>
+            <h3 class="card__hook">全部が心霊写真に見える、狂気の保険CMパロディ。</h3>
+            <p class="card__summary">ありふれた保険CMの形式を、全カット心霊写真風の構図に仕立てたパロディ投稿。</p>
+            <p class="card__note">笑えるのに少しだけ気持ち悪い――心霊写真の「写り込みの様式美」を逆手に取った発想が秀逸。</p>
+            <div class="card__foot">
+              <span class="card__author">@toriimuranaka</span>
+              <a class="card__source" href="https://x.com/toriimuranaka/status/2103369332107059350" target="_blank" rel="noopener noreferrer">Xで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 09 -->
+          <article class="card">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">09</span>
+                <span class="card__likes">1.9万いいね</span>
+              </div>
+              <span class="card__kind">Instagram 漫画</span>
+            </div>
+            <h3 class="card__hook">「チョコが欲しい」――たった一言で、空気が凍る。</h3>
+            <p class="card__summary">「フォロワーのゾッとする話〜チョコが欲しい〜」。身近なお菓子にまつわる体験談のカルーセル漫画。</p>
+            <p class="card__note">何気ない日常のやり取りに少しだけ噛み合わない一言が混ざると、途端に背中が冷える。</p>
+            <div class="card__foot">
+              <span class="card__author">@shibatamaa</span>
+              <a class="card__source" href="https://www.instagram.com/p/Dc5uEBon3il/" target="_blank" rel="noopener noreferrer">Instagramで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 10 -->
+          <article class="card">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">10</span>
+                <span class="card__likes">17,025いいね</span>
+              </div>
+              <span class="card__kind">X 心霊写真</span>
+            </div>
+            <h3 class="card__hook">どこに写っているか、目を凝らして探してしまう。</h3>
+            <p class="card__summary">複数の心霊写真をひとまとめに紹介したコレクション投稿。</p>
+            <p class="card__note">「見つけたくなる」心理を突く構成で、返信欄の答え合わせまで含めて拡散されやすい。</p>
+            <div class="card__foot">
+              <span class="card__author">@kowainotsukko</span>
+              <a class="card__source" href="https://x.com/kowainotsukko/status/2103427676123324877" target="_blank" rel="noopener noreferrer">Xで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 11 -->
+          <article class="card">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">11</span>
+                <span class="card__likes">1.6万いいね</span>
+              </div>
+              <span class="card__kind">Instagram 漫画</span>
+            </div>
+            <h3 class="card__hook">遊んでいる最中、ふと気づいてしまった違和感。</h3>
+            <p class="card__summary">「フォロワーのゾッとする話〜遊んでいる最中に〜」。楽しい時間のさなかに起きた出来事を描く体験談漫画。</p>
+            <p class="card__note">安心しきっている場面から急角度で空気が変わる構成が、スマホのスワイプと相性抜群。</p>
+            <div class="card__foot">
+              <span class="card__author">@shibatamaa</span>
+              <a class="card__source" href="https://www.instagram.com/p/DRErKsSEmrV/" target="_blank" rel="noopener noreferrer">Instagramで見る ↗</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CHAPTER 2 — じわじわ効く話題の12選（1,100〜8,100いいね）
+         ========================================================= -->
+    <section class="chapter" aria-labelledby="ch2-title">
+      <div class="wrap">
+        <!-- Spirit-photo / CCTV focus strip -->
+        <div class="motif-strip" aria-hidden="true">
+          <svg viewBox="0 0 600 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="stripBlur" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="4"/>
+              </filter>
+            </defs>
+            <rect width="600" height="44" fill="#080a08"/>
+            <rect x="0" y="21" width="600" height="1" fill="#ffffff" opacity="0.04"/>
+            <ellipse cx="445" cy="24" rx="18" ry="12" fill="#bdb8ab" opacity="0.16" filter="url(#stripBlur)"/>
+            <ellipse cx="441" cy="21" rx="3" ry="2" fill="#050605" opacity="0.7" filter="url(#stripBlur)"/>
+            <ellipse cx="449" cy="21" rx="3" ry="2" fill="#050605" opacity="0.7" filter="url(#stripBlur)"/>
+            <g stroke="#e0464c" stroke-width="1" opacity="0.6">
+              <path d="M418 14 L418 9 L424 9"/>
+              <path d="M466 9 L472 9 L472 14"/>
+              <path d="M418 30 L418 35 L424 35"/>
+              <path d="M466 35 L472 35 L472 30"/>
+            </g>
+            <text x="14" y="26" fill="#89a08b" font-family="monospace" font-size="10" opacity="0.78">CH-02 // 写り込み・検証ログ</text>
+            <text x="586" y="26" text-anchor="end" fill="#9e988c" font-family="monospace" font-size="9.5" opacity="0.65">02:41:19</text>
+          </svg>
+        </div>
+
+        <header class="chapter-head">
+          <span class="chapter-head__num">PART 02 / 12 STORIES // CH-02</span>
+          <h2 class="chapter-head__title" id="ch2-title">じわじわ効く、話題の12選</h2>
+          <p class="chapter-head__sub">1,100〜8,100いいね。自室の写り込み、寺院の公式謝罪、夜のドライブまで。</p>
+        </header>
+
+        <div class="feed">
+          <!-- 12 -->
+          <article class="card">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">12</span>
+                <span class="card__likes card__likes--mid">8.1Kいいね</span>
+              </div>
+              <span class="card__kind">Instagram 映像</span>
+            </div>
+            <h3 class="card__hook">「死へといざなう手」――往年の心霊特番の空気。</h3>
+            <p class="card__summary">「最恐映像ノンストップ4 死へといざなう手」を紹介するホラー映像リール。</p>
+            <p class="card__note">テレビの心霊特集が持っていた独特の不気味さは、短尺動画になっても色褪せない。</p>
+            <div class="card__foot">
+              <span class="card__author">@minatohorrorlove</span>
+              <a class="card__source" href="https://www.instagram.com/reel/DNfdCCUxwi9/" target="_blank" rel="noopener noreferrer">Instagramで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 13 -->
+          <article class="card">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">13</span>
+                <span class="card__likes card__likes--mid">7,901いいね</span>
+              </div>
+              <span class="card__kind">X 心霊写真</span>
+            </div>
+            <h3 class="card__hook">普通の自室写真に何かが写り込み、返信が800件ついた。</h3>
+            <p class="card__summary">自分の部屋を撮った写真に不審な写り込みがあり、800件もの返信・検証が殺到した投稿。</p>
+            <p class="card__note">作り物ではない生活感あふれる部屋だからこそ、見る人の検証が止まらなくなる。</p>
+            <div class="card__foot">
+              <span class="card__author">@komai4359</span>
+              <a class="card__source" href="https://x.com/komai4359/status/1999366912866943273" target="_blank" rel="noopener noreferrer">Xで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 14 -->
+          <article class="card">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">14</span>
+                <span class="card__likes card__likes--mid">4.9Kいいね</span>
+              </div>
+              <span class="card__kind">Instagram 怖い話</span>
+            </div>
+            <h3 class="card__hook">夜のドライブ、ナビの「左折してください」に従ったら……。</h3>
+            <p class="card__summary">夜の運転中、カーナビの案内にそのまま従ったことで起きた不気味な出来事の投稿。</p>
+            <p class="card__note">機械の声を信じて知らない暗がりへ曲がってしまう、現代ならではの心細さがある。</p>
+            <div class="card__foot">
+              <span class="card__author">@reina_life_6</span>
+              <a class="card__source" href="https://www.instagram.com/p/Dbp2b0_E5RO/" target="_blank" rel="noopener noreferrer">Instagramで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 15 -->
+          <article class="card">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">15</span>
+                <span class="card__likes card__likes--mid">4,785いいね</span>
+              </div>
+              <span class="card__kind">X 公式ポスト</span>
+            </div>
+            <h3 class="card__hook">お寺の公式アカウントが、トイレ写真の「人影」に謝罪した。</h3>
+            <p class="card__summary">月輪寺公式による、参拝者用トイレの写真に写った人影についての謝罪・注意喚起ポスト。</p>
+            <p class="card__note">寺院の公式アナウンスという現実の文脈が重なることで、かえって異様さが際立つ。</p>
+            <div class="card__foot">
+              <span class="card__author">@tukinowadera</span>
+              <a class="card__source" href="https://x.com/tukinowadera/status/2078091413640876414" target="_blank" rel="noopener noreferrer">Xで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 16 -->
+          <article class="card">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">16</span>
+                <span class="card__likes card__likes--mid">2,638いいね</span>
+              </div>
+              <span class="card__kind">X まとめ画像</span>
+            </div>
+            <h3 class="card__hook">芸能人が語った恐怖体験、10本を一枚に凝縮。</h3>
+            <p class="card__summary">芸能人の恐怖体験10件を一覧画像にまとめたXの保存向けポスト。</p>
+            <p class="card__note">タイムラインで立ち止まって拡大してしまう「あとで見返せるまとめ画像」の強さが見える。</p>
+            <div class="card__foot">
+              <span class="card__author">@gucchi_story</span>
+              <a class="card__source" href="https://x.com/gucchi_story/status/2131013982710640958" target="_blank" rel="noopener noreferrer">Xで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 17 -->
+          <article class="card">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">17</span>
+                <span class="card__likes card__likes--mid">2.2Kいいね</span>
+              </div>
+              <span class="card__kind">Instagram 映像</span>
+            </div>
+            <h3 class="card__hook">すぐ隣の席に、ずっと座っていた。</h3>
+            <p class="card__summary">「隣の席に座る幽霊」をテーマにしたショートホラーリール。</p>
+            <p class="card__note">遠くの怪異より「視界のすぐ脇にいる」近距離の怖さが、スマホの縦画面によく似合う。</p>
+            <div class="card__foot">
+              <span class="card__author">@mym___official</span>
+              <a class="card__source" href="https://www.instagram.com/reel/DgHuKJHBm7H/" target="_blank" rel="noopener noreferrer">Instagramで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 18 -->
+          <article class="card">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">18</span>
+                <span class="card__likes card__likes--mid">1.8Kいいね</span>
+              </div>
+              <span class="card__kind">Threads 体験談</span>
+            </div>
+            <h3 class="card__hook">飾り気のない文章ほど、本当にあった話に思えてくる。</h3>
+            <p class="card__summary">夏にまつわる怖い体験を一人称で綴ったThreadsのテキスト怪談。</p>
+            <p class="card__note">演出を削ぎ落とした普段着の語り口が、かえって生々しい手触りを残す。</p>
+            <div class="card__foot">
+              <span class="card__author">@miya2goten</span>
+              <a class="card__source" href="https://www.threads.com/@miya2goten/post/DahNyJiialt" target="_blank" rel="noopener noreferrer">Threadsで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 19 -->
+          <article class="card">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">19</span>
+                <span class="card__likes card__likes--mid">1,488いいね</span>
+              </div>
+              <span class="card__kind">X 漫画</span>
+            </div>
+            <h3 class="card__hook">ネット怪談『禍話』の「かぞくの家」、その不穏な冒頭。</h3>
+            <p class="card__summary">ネット怪談『禍話』のエピソード『かぞくの家』を漫画としてリライトした冒頭パート。</p>
+            <p class="card__note">語りの名作怪談を絵に起こすことで、一コマ目から冷たい空気へ引きずり込まれる。</p>
+            <div class="card__foot">
+              <span class="card__author">@kowainotsukko</span>
+              <a class="card__source" href="https://x.com/kowainotsukko/status/1781318184198631921" target="_blank" rel="noopener noreferrer">Xで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 20 -->
+          <article class="card">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">20</span>
+                <span class="card__likes card__likes--mid">1.3Kいいね</span>
+              </div>
+              <span class="card__kind">Instagram 語り</span>
+            </div>
+            <h3 class="card__hook">社会人2年目、仕事と生活のあいだで起きた怖い体験。</h3>
+            <p class="card__summary">社会人2年目の頃に経験したという怖い出来事を、本人の口調で語るリール動画。</p>
+            <p class="card__note">具体的な時期と生活の匂いが添えられるだけで、怪談は急に自分の隣の出来事になる。</p>
+            <div class="card__foot">
+              <span class="card__author">@hayase_aya</span>
+              <a class="card__source" href="https://www.instagram.com/reel/DYnj-KlyIMx/" target="_blank" rel="noopener noreferrer">Instagramで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 21 -->
+          <article class="card">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">21</span>
+                <span class="card__likes card__likes--mid">1.3Kいいね</span>
+              </div>
+              <span class="card__kind">Threads 体験談</span>
+            </div>
+            <h3 class="card__hook">娘が高校生だった頃の、消えない心霊エピソード。</h3>
+            <p class="card__summary">娘が高校生の時期に起きた心霊体験を、親の視点から振り返るThreads投稿。</p>
+            <p class="card__note">家族の思い出話の延長にさらっと置かれる怪異は、静かに背筋を冷やす。</p>
+            <div class="card__foot">
+              <span class="card__author">@kikukikubi</span>
+              <a class="card__source" href="https://www.threads.com/@kikukikubi/post/Daq9hvfk9RM" target="_blank" rel="noopener noreferrer">Threadsで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 22 -->
+          <article class="card">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">22</span>
+                <span class="card__likes card__likes--mid">1.1Kいいね</span>
+              </div>
+              <span class="card__kind">Instagram 怖い話</span>
+            </div>
+            <h3 class="card__hook">「その席、誰かいる」</h3>
+            <p class="card__summary">空いているはずの席に対する「その席、誰かいる」という言葉から広がる怖い話の投稿。</p>
+            <p class="card__note">たった七文字の指摘だけで、見慣れた場所の風景がまるごと変わってしまう。</p>
+            <div class="card__foot">
+              <span class="card__author">@horako03</span>
+              <a class="card__source" href="https://www.instagram.com/p/DgUjAV7HWI6/" target="_blank" rel="noopener noreferrer">Instagramで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 23 -->
+          <article class="card">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">23</span>
+                <span class="card__likes card__likes--mid">1.1Kいいね</span>
+              </div>
+              <span class="card__kind">Instagram 映像</span>
+            </div>
+            <h3 class="card__hook">夜の峠道、トンネルの手前に女性が立っていた。</h3>
+            <p class="card__summary">夜の峠道、トンネルの入り口前に立つ女性の姿を映したホラー映像リール。</p>
+            <p class="card__note">ヘッドライトの先、トンネルの口という日本の怪談の原風景はやはり理屈抜きに怖い。</p>
+            <div class="card__foot">
+              <span class="card__author">@occultravel666</span>
+              <a class="card__source" href="https://www.instagram.com/reel/DUw9cpLCv2e/" target="_blank" rel="noopener noreferrer">Instagramで見る ↗</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CHAPTER 3 — 数は少ないのに、妙にリアルな12選（6〜840いいね）
+         静かな小粒ネタを下っていき、着想元 #35 から短編へ
+         ========================================================= -->
+    <section class="chapter chapter--deep" aria-labelledby="ch3-title">
+      <div class="wrap">
+        <!-- Narrowing fusuma slit motif before quiet stories -->
+        <div class="motif-strip" aria-hidden="true">
+          <svg viewBox="0 0 600 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="600" height="44" fill="#050605"/>
+            <rect x="0" y="0" width="286" height="44" fill="#141412"/>
+            <rect x="280" y="0" width="6" height="44" fill="#1e1813"/>
+            <rect x="314" y="0" width="286" height="44" fill="#141412"/>
+            <rect x="314" y="0" width="6" height="44" fill="#1e1813"/>
+            <line x1="300" y1="0" x2="300" y2="44" stroke="#c42329" stroke-width="0.9" opacity="0.4"/>
+            <text x="14" y="26" fill="#9e988c" font-family="monospace" font-size="10" opacity="0.72">CH-03 // 押入・深部記録</text>
+            <text x="586" y="26" text-anchor="end" fill="#e0464c" font-family="monospace" font-size="9.5" opacity="0.72">GAP: 1.0cm</text>
+          </svg>
+        </div>
+
+        <header class="chapter-head">
+          <span class="chapter-head__num">PART 03 / QUIET 12 // CH-03</span>
+          <h2 class="chapter-head__title" id="ch3-title">いいねは少ないのに、なぜか忘れられない12選</h2>
+          <p class="chapter-head__sub">まだ数人しか見ていない体験談ほど、妙にリアルで近くにいる気がする。</p>
+        </header>
+
+        <div class="feed">
+          <!-- 24 -->
+          <article class="card card--quiet">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">24</span>
+                <span class="card__likes card__likes--quiet">840いいね</span>
+              </div>
+              <span class="card__kind">Threads 体験談</span>
+            </div>
+            <h3 class="card__hook">「今日あった」仕事前のトイレ。隣の個室に誰か入ってきて……。</h3>
+            <p class="card__summary">仕事前に立ち寄ったトイレで、隣の個室に誰かが入ってきた出来事を綴った投稿。</p>
+            <p class="card__note">「昔話」ではなく「今日あった」という時間軸と、トイレの密室感が生々しい。</p>
+            <div class="card__foot">
+              <span class="card__author">@seiyaranse</span>
+              <a class="card__source" href="https://www.threads.com/@seiyaranse/post/DgNDmNWEpD1" target="_blank" rel="noopener noreferrer">Threadsで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 25 -->
+          <article class="card card--quiet">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">25</span>
+                <span class="card__likes card__likes--quiet">740いいね</span>
+              </div>
+              <span class="card__kind">Threads 体験談</span>
+            </div>
+            <h3 class="card__hook">小学3年の春、福島へ引っ越した頃の記憶。</h3>
+            <p class="card__summary">小学3年の春に福島へ引っ越した当時の記憶をめぐるテキスト体験談。</p>
+            <p class="card__note">新しい土地と家に馴染む前の幼少期の記憶は、曖昧さごと不気味な輪郭を残す。</p>
+            <div class="card__foot">
+              <span class="card__author">@myz_darkcircle_0606</span>
+              <a class="card__source" href="https://www.threads.com/@myz_darkcircle_0606/post/DavSeXzD1-1" target="_blank" rel="noopener noreferrer">Threadsで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 26 -->
+          <article class="card card--quiet">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">26</span>
+                <span class="card__likes card__likes--quiet">360いいね</span>
+              </div>
+              <span class="card__kind">Instagram 映像</span>
+            </div>
+            <h3 class="card__hook">田舎の無人駅、夜の蛍光灯の下。</h3>
+            <p class="card__summary">夜の田舎の無人駅を静かに映した雰囲気系のホラー映像リール。</p>
+            <p class="card__note">何も起きていないように見える静けさと白い光だけで、十分に気配が立ち上がる。</p>
+            <div class="card__foot">
+              <span class="card__author">@kouzoujpjp</span>
+              <a class="card__source" href="https://www.instagram.com/reel/DXkkjSXyF_g/" target="_blank" rel="noopener noreferrer">Instagramで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 27 -->
+          <article class="card card--quiet">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">27</span>
+                <span class="card__likes card__likes--quiet">310いいね</span>
+              </div>
+              <span class="card__kind">Threads 連載</span>
+            </div>
+            <h3 class="card__hook">①から⑤まで続いた「本当にあった怖い話」、その最終回。</h3>
+            <p class="card__summary">Threads上で①〜⑤の連載形式で語られた実体験ホラーの最終回投稿。</p>
+            <p class="card__note">短い投稿を数珠つなぎで追わせるスレッド連載は、ページをめくるような緊張感がある。</p>
+            <div class="card__foot">
+              <span class="card__author">@going_by_my_old_name</span>
+              <a class="card__source" href="https://www.threads.com/@going_by_my_old_name/post/Da-2gknAVAL" target="_blank" rel="noopener noreferrer">Threadsで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 28 -->
+          <article class="card card--quiet">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">28</span>
+                <span class="card__likes card__likes--quiet">250いいね</span>
+              </div>
+              <span class="card__kind">Instagram 語り</span>
+            </div>
+            <h3 class="card__hook">派手な音はない。ラジオのような声の間だけで引き込む怪談。</h3>
+            <p class="card__summary">ラジオ番組風の落ち着いた語り口で怪談を届けるInstagramリール。</p>
+            <p class="card__note">驚かせる効果音より、声の抑揚と沈黙のほうがずっと長く耳に残る。</p>
+            <div class="card__foot">
+              <span class="card__author">@mhrj_official</span>
+              <a class="card__source" href="https://www.instagram.com/reel/DXWlOATE6Ah/" target="_blank" rel="noopener noreferrer">Instagramで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 29 -->
+          <article class="card card--quiet">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">29</span>
+                <span class="card__likes card__likes--quiet">61いいね</span>
+              </div>
+              <span class="card__kind">X 朗読</span>
+            </div>
+            <h3 class="card__hook">道の交わる場所、「十字路」にいた存在。</h3>
+            <p class="card__summary">十字路に現れる存在にまつわる体験談を、短尺の朗読動画に仕立てたポスト。</p>
+            <p class="card__note">昔から境界を連想させる「十字路」のモチーフを、短い朗読でさらりと聴かせる。</p>
+            <div class="card__foot">
+              <span class="card__author">@cochicosama</span>
+              <a class="card__source" href="https://x.com/cochicosama/status/2131222655877668960" target="_blank" rel="noopener noreferrer">Xで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 30 -->
+          <article class="card card--quiet">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">30</span>
+                <span class="card__likes card__likes--quiet">42いいね</span>
+              </div>
+              <span class="card__kind">X 体験談</span>
+            </div>
+            <h3 class="card__hook">夜の路上で、ドライバー職だからこそ遭遇してしまった話。</h3>
+            <p class="card__summary">日々の運転業務の中で遭遇したという、ドライバー職ならではの恐怖体験談。</p>
+            <p class="card__note">仕事柄のディテールと深夜の道路の孤独感が重なり、現実味がある。</p>
+            <div class="card__foot">
+              <span class="card__author">@ruri_matsumoto_</span>
+              <a class="card__source" href="https://x.com/ruri_matsumoto_/status/2131025793426018628" target="_blank" rel="noopener noreferrer">Xで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 31 -->
+          <article class="card card--quiet">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">31</span>
+                <span class="card__likes card__likes--quiet">35いいね</span>
+              </div>
+              <span class="card__kind">Threads 体験談</span>
+            </div>
+            <h3 class="card__hook">墓参りで「久しぶり」と独り言を言ったら、「うん」と返ってきた。</h3>
+            <p class="card__summary">墓参りの際、何気なく「久しぶり」と独り言を漏らしたところ「うん」と返事が聞こえた短い体験談。</p>
+            <p class="card__note">怖がらせようとする飾りが一切ないからこそ、たった二文字の返事が静かに刺さる。</p>
+            <div class="card__foot">
+              <span class="card__author">@sarayoshida</span>
+              <a class="card__source" href="https://www.threads.com/@sarayoshida/post/Df30h8Ek9fa" target="_blank" rel="noopener noreferrer">Threadsで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 32 -->
+          <article class="card card--quiet">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">32</span>
+                <span class="card__likes card__likes--quiet">21いいね</span>
+              </div>
+              <span class="card__kind">X 4コマ</span>
+            </div>
+            <h3 class="card__hook">実話怪談4コマ第150話、「通り過ぎた人」。</h3>
+            <p class="card__summary">実話怪談を4コマ漫画に収め続ける継続シリーズの第150話。</p>
+            <p class="card__note">4コマという最小の器だからこそ、最後のひとコマの違和感が鋭く光る。</p>
+            <div class="card__foot">
+              <span class="card__author">@saichi_sato</span>
+              <a class="card__source" href="https://x.com/saichi_sato/status/2130567265397641248" target="_blank" rel="noopener noreferrer">Xで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 33 -->
+          <article class="card card--quiet">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">33</span>
+                <span class="card__likes card__likes--quiet">15いいね</span>
+              </div>
+              <span class="card__kind">X AI映像</span>
+            </div>
+            <h3 class="card__hook">夜のファミレスにいた不審者――実話怪談をAI映像で再現。</h3>
+            <p class="card__summary">実話怪談をもとに、夜のファミレスに現れた不審者をAI生成動画で描いたショート作品。</p>
+            <p class="card__note">心霊ではなく現実のヒトコワをAI映像で立ち上げる、最近のSNSホラーの新しい手触り。</p>
+            <div class="card__foot">
+              <span class="card__author">@mihheeeAlfa</span>
+              <a class="card__source" href="https://x.com/mihheeeAlfa/status/2129637116629643256" target="_blank" rel="noopener noreferrer">Xで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 34 -->
+          <article class="card card--quiet">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">34</span>
+                <span class="card__likes card__likes--quiet">8いいね</span>
+              </div>
+              <span class="card__kind">X 体験談</span>
+            </div>
+            <h3 class="card__hook">シャワーカーテンの、ほんの数センチの隙間から覗く何か。</h3>
+            <p class="card__summary">高知での出来事として語られる、シャワーカーテンの隙間から何かが覗いていた体験談。</p>
+            <p class="card__note">目を閉じている時間の多い浴室で「隙間から見られている」感覚は、想像するだけで寒い。</p>
+            <div class="card__foot">
+              <span class="card__author">@kaiidenpa</span>
+              <a class="card__source" href="https://x.com/kaiidenpa/status/2131227400044175683" target="_blank" rel="noopener noreferrer">Xで見る ↗</a>
+            </div>
+          </article>
+
+          <!-- 35 — 短編『おくちゃん』の着想元 -->
+          <article class="card card--origin">
+            <div class="card__top">
+              <div class="card__left">
+                <span class="card__index">35</span>
+                <span class="card__likes card__likes--origin">6いいね・短編着想</span>
+              </div>
+              <span class="card__kind">X 体験談</span>
+            </div>
+            <h3 class="card__hook">押入れで遊ぶときだけ、一緒にいた友達がいた。</h3>
+            <p class="card__summary">子どもの頃、押入れの中で遊ぶときだけ一緒にいた友達についての短い体験談ポスト。</p>
+            <p class="card__note">たった6いいね。けれど「押入れの奥にいた友達」という一言がどうしても頭から離れず、このまま下の一篇を書いた。</p>
+            <div class="card__foot">
+              <span class="card__author">@chouukwaidan</span>
+              <a class="card__source" href="https://x.com/chouukwaidan/status/2131191647374270830" target="_blank" rel="noopener noreferrer">Xで見る ↗</a>
+            </div>
+          </article>
+        </div>
+
+        <!-- 35番から短編へそのまま繋がる導線（ふすまの隙間） -->
+        <div class="story-bridge" aria-hidden="true">
+          <div class="story-bridge__slit">
+            <svg viewBox="0 0 140 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <filter id="bridgeGlow" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="3"/>
+                </filter>
+              </defs>
+              <!-- Parted dark fusuma edges leading into the closet -->
+              <rect x="0" y="4" width="56" height="44" fill="#161513" stroke="#2c2a26" stroke-width="1"/>
+              <rect x="84" y="4" width="56" height="44" fill="#161513" stroke="#2c2a26" stroke-width="1"/>
+              <rect x="56" y="4" width="28" height="44" fill="#030303"/>
+              <!-- Faint dim eyes/glow deep in the slit -->
+              <ellipse cx="70" cy="24" rx="7" ry="9" fill="#c7c1b4" opacity="0.16" filter="url(#bridgeGlow)"/>
+              <line x1="70" y1="44" x2="70" y2="66" stroke="#c42329" stroke-width="1.4"/>
+            </svg>
+          </div>
+          <p class="story-bridge__text">この一言から書いた、オリジナル短編</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ORIGINAL SHORT STORY — 第1作『おくちゃん』
+         ========================================================= -->
+    <section class="story-section" id="story-01" aria-labelledby="story-title">
+      <div class="wrap">
+        <article class="story-paper">
+          <header class="story-header">
+            <div class="story-kicker">ORIGINAL SHORT STORY — 01</div>
+            <h2 class="story-title" id="story-title">おくちゃん</h2>
+            <p class="story-origin-note">「押入れで遊ぶときだけ一緒にいた友達」をモチーフに書いたオリジナル短編</p>
+            <div class="story-ruler" aria-hidden="true">
+              <span>DEPTH 78cm</span>
+              <span class="story-ruler__line"></span>
+              <span>和室・東側押入</span>
+            </div>
+            <div class="story-meta-row">
+              <span>2026.12.12 公開 ／ 読了目安 約7分</span>
+              <div class="size-controls" role="group" aria-label="本文の文字サイズ">
+                <span class="size-controls__label">文字</span>
+                <button type="button" class="size-btn" data-size="sm" aria-pressed="false">小</button>
+                <button type="button" class="size-btn" data-size="md" aria-pressed="true">標準</button>
+                <button type="button" class="size-btn" data-size="lg" aria-pressed="false">大</button>
+              </div>
+            </div>
+          </header>
+
+          <div class="story-body" id="storyBody">
+            <p class="story-opening">押入れの奥行きは、七十八センチしかなかった。</p>
+            <p>　巻き尺の爪を奥の板に当てて、床板に沿わせながら、ふすまの敷居の内側まで引いてくる。何度やっても七十八だった。下段の床板にはうっすらと埃が積もっていて、巻き尺の通ったところだけが一本の線になって光っている。</p>
+            <p>　おかしい、と思った。おかしいと思ったこと自体が、少し恥ずかしかった。三十四にもなって、押入れの寸法に裏切られたような気がしている。</p>
+            <p>　あの子の顔は、もっと遠くにあったのだ。</p>
+            <p>　私が膝を抱えてふすまの側に座り、あの子は奥に座っていた。二人のあいだには、子どもが一人寝そべれるくらいの暗がりがあった。その暗がりの向こうに、白い顔が小さく浮いていた。廊下の突き当たりにいる人を見るときみたいに、小さく。笑いもむくれもせず、少し目を細めて、こちらを見ている顔だった。</p>
+            <p>　七十八センチでは、手を伸ばせば届いてしまう。</p>
+
+            <div class="scene-break" role="separator" aria-label="場面転換">＊</div>
+
+            <p>　実家を手放すことになったのは秋の終わりだった。</p>
+            <p>　父が亡くなって六年、母は一人でこの家に住み続けていたが、春先に台所で鍋を焦がしてから物忘れがひどくなり、夏にはグループホームへ移った。家の名義は、父が亡くなったときに兄と私に移してあった。兄は札幌にいて、こちらへ来られるのは年に一度がせいぜいだ。片付けも、売却の手続きも、車で一時間の距離に住む私の役目になった。</p>
+            <p>　週末ごとに通って、少しずつ物を減らしている。食器棚の奥から引き出物の皿が箱のまま十二組出てきた。父の背広は防虫剤の匂いがして、袖を通した形のまま固まっていた。</p>
+            <p>　その日の午前中、不動産屋の若い男が来て、売り出しの前にもう一度家の中を見て回った。先月の査定のあと、売却はこの男の会社に頼んであった。</p>
+            <p>「築四十年でこの状態なら、きれいなほうですよ」</p>
+            <p>　そう言って、男はクリアファイルから一枚の紙を出した。預けておいた昔の図面から、販売用に起こし直した間取り図だという。</p>
+            <p>「念のため、ご確認いただけますか。現況と違うところがあれば」</p>
+            <p>　私は台所のテーブルでそれを受け取った。</p>
+            <p>　一階に台所と居間、六畳の和室、風呂と洗面所。二階に洋室が二つ。玄関を入ってすぐに階段がある。子どものころ私が使っていたのは一階の和室で、兄が二階に上がったあとも、私はなぜかずっとそこで寝ていた。</p>
+            <p>　和室の東側に、押入れが細長い四角で描かれている。斜めに一本線が引かれ、「押入」と小さな字がある。</p>
+            <p>　その押入れの裏に、何も書かれていない区画があった。</p>
+            <p>　押入れと同じ幅で、奥行きも押入れと同じくらい。四方を壁の線で閉じられていて、扉の記号も、名前もない。</p>
+            <p>「ここは何ですか」</p>
+            <p>　私が指で押さえると、男は身を乗り出して図面をのぞいた。それから玄関の脇の階段の線を、指で一段ずつたどってみせた。指は、何も書かれていない四角の上で止まった。</p>
+            <p>「ああ、ここは階段の下ですね。階段下の、まあ、デッドスペースです。昔の家だとよくあるんですよ。収納にすればいいのに、塞いじゃってる」</p>
+            <p>「入り口はないんですか」</p>
+            <p>「ないですね。図面上は」</p>
+            <p>　男は笑って、ついでのように付け足した。</p>
+            <p>「リフォームされる買主さんだと、こういうところを開けて、押入れを奥に広げたりしますね。壁の中を見てみないと、なんとも言えませんけど」</p>
+            <p>　私は曖昧にうなずいた。</p>
+            <p>　男が帰ったあと、私は和室に行って押入れを開けた。上段には客用の布団が二組、下段には空の衣装ケースがいくつか。それを全部出して、巻き尺を当てた。</p>
+            <p>　七十八センチ。</p>
+            <p>　その奥のベニヤ板を、指の関節で叩いてみた。こん、と軽い音がした。中が空洞の音に聞こえた。</p>
+
+            <div class="scene-break" role="separator" aria-label="場面転換">＊</div>
+
+            <p>　あの子のことを、私は「おくちゃん」と呼んでいた。</p>
+            <p>　名前を訊いたことがあったかどうか、覚えていない。いつも奥にいるから、おくちゃん。五歳か六歳の子どもがつける名前としては、いかにもありそうだと思う。</p>
+            <p>　おくちゃんには決まりごとがあった。</p>
+            <p>　ふすまをぴったり閉めないと、いない。一センチでも隙間があると、奥はただの暗がりで、衣装ケースの角が見えるだけだった。だから私は押入れに入ると、まず指先でふすまの縁を探って、最後まで引き寄せた。光の筋が細くなって、消える。そうすると、奥のほうで、誰かが膝を抱え直すような衣擦れの音がした。</p>
+            <p>　おくちゃんは、私が入るより先にそこにいた。</p>
+            <p>　話すときは小さな声で話さなければいけなかった。大きな声を出すと、おくちゃんは黙ってしまう。私たちはいつもひそひそと、息だけでしゃべった。ときどき、話の途切れたところで、暗がりのどこかの板が、こん、ここん、と鳴った。</p>
+            <p>　何を話していたのかは、ほとんど思い出せない。ただ、おくちゃんが家のことをよく知っていたのは覚えている。今夜のおかずが何か。お父さんが何時ごろ帰ってくるか。お兄ちゃんが二階で何を隠しているか。それらは、たいてい当たった。押入れの中にいるのに、どうしてわかるのだろうと、子どもの私は不思議に思わなかった。おくちゃんだから、わかるのだと思っていた。</p>
+            <p>　おくちゃんからは、樟脳の匂いがした。</p>
+            <p>　一度だけ、手をつないだことがある。暗がりの向こうから伸びてきた手は、冷たくて、指の腹がざらざらしていた。床板の埃を触ったあとの手みたいだった。私はその手を握って、ずいぶん長いあいだ、そのままでいた。</p>
+            <p>　手をつなげたのなら、そんなに遠くはなかったはずだ。</p>
+            <p>　でも記憶の中のおくちゃんの顔は、やっぱり遠い。手だけが、暗がりを渡って届いていた。</p>
+
+            <div class="scene-break" role="separator" aria-label="場面転換">＊</div>
+
+            <p>　グループホームは、国道から一本入った住宅地の中にある。</p>
+            <p>　面会の受付で名前を書き、手に消毒液をすり込みながら廊下を歩く。どの部屋の入り口にも、入居者の名前と、本人が描いたらしい花の絵が貼ってある。母の部屋の前の絵は朝顔だった。母が朝顔を好きだったという記憶は、私にはない。</p>
+            <p>　母はベッドの縁に腰かけて、窓の外を見ていた。</p>
+            <p>「お母さん」</p>
+            <p>　声をかけると、母はゆっくり振り向いた。そして、私の顔をしばらく見てから、</p>
+            <p>「あら」</p>
+            <p>　と言った。</p>
+            <p>「今日は、そっちなのね」</p>
+            <p>　私は笑って、椅子を引き寄せて座った。母のこういう言い方には、もう慣れていた。曜日を取り違えたり、兄と私を取り違えたり、亡くなった父がさっきまでいたと言ったりする。いちいち訂正しないほうがいい、とスタッフの人に教わっていた。</p>
+            <p>　持ってきたみかんを一つ剥いて、房を分けながら、家の片付けが進んでいることを話した。不動産屋が来たこと。皿が十二組出てきたこと。母は「あれはね、松本の叔母さんの」と言いかけて、続きを忘れたように黙った。</p>
+            <p>「和室の押入れも、片付けたよ」</p>
+            <p>　房を一つ母の手のひらにのせながら、私は言った。</p>
+            <p>「覚えてる？　私、あそこでよく遊んでたでしょう」</p>
+            <p>　母はみかんを口に入れて、ゆっくり噛んだ。噛み終わるまで、私は待った。</p>
+            <p>「遊んでたわねえ」</p>
+            <p>　母は言った。それから、思い出したように小さく笑った。</p>
+            <p>「あんた、変な子だったのよ。押入れに入るとき、ただいまって言うの」</p>
+            <p>「ただいま？」</p>
+            <p>「そう。ただいま、って言って入って、出てくるときは、いってきますって」</p>
+            <p>　私は手元に残った房を持ったまま、手を止めた。</p>
+            <p>「逆じゃない？」</p>
+            <p>「逆なのよ。だから変な子だって。お父さんも笑ってた。外に出るときに、いってきますって。家の中なのにね」</p>
+            <p>　母は楽しそうだった。目尻に皺を寄せて、窓の外の、たぶん何も見ていないところを見ていた。</p>
+            <p>「でも、ある日からぱったり入らなくなったのよね」</p>
+            <p>「いつごろ？」</p>
+            <p>「いつだったかしら。夏。夏休み。あんたが一年生の」</p>
+            <p>　母は自分の指先についたみかんの白い筋を、一本ずつ丁寧に取った。</p>
+            <p>「出てきて、ただいまって言ったの。それっきり」</p>
+            <p>　私は、何か言おうとして、言えなかった。</p>
+            <p>　母は私を見た。さっきより、少しだけ長く。</p>
+            <p>「あんたは、ちゃんとご飯食べてるの」</p>
+            <p>「食べてるよ」</p>
+            <p>「そう。ならいいの」</p>
+            <p>　帰り際、廊下まで送ってきたスタッフの人が「今日はお母さん、ご機嫌でしたね」と言った。私はうなずいて、頭を下げた。</p>
+            <p>　駐車場で車に乗り込んでから、エンジンをかけずにしばらく座っていた。</p>
+            <p>　ただいま、と言って押入れに入る子ども。</p>
+            <p>　それを、私は覚えていなかった。覚えているのは、ふすまの縁を指で探ったことと、光の筋が細くなって消えたことと、衣擦れの音だけだ。自分が何と言って入ったのかは、すっぽり抜け落ちている。</p>
+            <p>　ルームミラーをのぞくと、私の顔が映っていた。左目の下の泣きぼくろを、私は癖で指先で触った。子どものころから、考えごとをするときの癖だった。</p>
+
+            <div class="scene-break" role="separator" aria-label="場面転換">＊</div>
+
+            <p>　実家に戻ったのは、三時を過ぎたころだった。</p>
+            <p>　アルバムは、居間の天袋にあった。</p>
+            <p>　踏み台に乗って引っ張り出すと、背表紙の剥がれかけた分厚いのが五冊、埃と一緒に落ちてきた。兄の分と、私の分と、家族の分。私の分の一冊目には、母の字で「さわこ　〇才〜」とラベルが貼ってある。</p>
+            <p>　居間の床に座り込んで、ページをめくった。</p>
+            <p>　粘着式の台紙は黄ばんで、写真を覆った透明なフィルムの端が、ところどころ浮いている。生まれたばかりの私。父に抱かれた私。兄に頬をつつかれて泣いている私。どれも見覚えがあるような、ないような、自分の顔なのに他人の子どもを見ている気がした。</p>
+            <p>　三歳の七五三の写真で、手が止まった。</p>
+            <p>　赤い着物の上に、被布を着ている。千歳飴の袋を両手で持って、神社の鳥居の前で、むくれた顔でこちらを見ている。</p>
+            <p>　その右目の下に、小さなほくろがあった。</p>
+            <p>　私は自分の左目の下に指を当てた。それから写真に目を戻した。</p>
+            <p>　右だ。</p>
+            <p>　写真の中の子どもにとっての、右目の下。こちらから見て右側にあるべきほくろが、左側にある。</p>
+            <p>　裏焼き、という言葉がすぐに浮かんだ。写真屋がネガを裏返して焼いてしまうと、左右が逆に写る。昔はたまにあったと聞いたことがある。</p>
+            <p>　私は写真に顔を近づけた。</p>
+            <p>　鳥居の脇に、白い看板が立っている。「七五三詣受付」という筆文字が、裏返らずに、ちゃんと読めた。</p>
+            <p>　着物の衿の合わせも見た。子どもの右の衿が下で、左の衿が上に重なっている。こちらから見ると、小文字のyの形。右前。正しい着方だった。裏焼きなら、文字も衿も逆になるはずだった。</p>
+            <p>　私はページをめくった。四歳の誕生日。ケーキの前で、ろうそくに顔を寄せている。右目の下にほくろ。五歳、保育園の運動会。日に焼けて、口を大きく開けて走っている。右目の下。六歳、入学式。ランドセルを背負って、校門の前で兄と並んでいる。</p>
+            <p>　右目の下。</p>
+            <p>　七歳の七五三の写真は、次のアルバムの最初のページにあった。</p>
+            <p>　一年生の秋だった。四月の入学式から、半年ほどしか経っていない。少し背が伸びて、髪が長くなって、今度はむくれずに、静かにこちらを見ている。赤い着物に帯を締めて、衿の合わせは、正しく右前だった。</p>
+            <p>　ほくろは、左目の下にあった。</p>
+            <p>　私はそのページを開いたまま、しばらく動かなかった。</p>
+            <p>　居間の時計の秒針が、やけに大きく聞こえた。台所の換気扇が、消し忘れたまま回っていた。冷蔵庫が、ぶうん、と低く唸って、止まった。</p>
+            <p>　ほくろは、増えたり消えたりするものだ。子どものうちは特に。そう思った。右のほくろが薄くなって、左に新しいのができた。そういうことは、あるのだろう。</p>
+            <p>　私はもう一度、三歳の写真に戻った。</p>
+            <p>　むくれた顔の子どもが、千歳飴を握ってこちらを見ている。私はその顔を、自分の顔だと思おうとした。思おうとしなければならないことが、すでにおかしかった。</p>
+            <p>　ページの隙間から、一枚、台紙に貼られていない写真が滑り落ちた。</p>
+            <p>　和室で撮られたものだった。畳の上に、私が仰向けに寝転がっている。四歳か五歳くらい。たぶん父が、ふざけて上から撮ったのだろう。</p>
+            <p>　片手だけが、横へ伸びていた。指を軽く曲げて、誰かの手を握っているような形をしている。その手の先には、畳があるだけだった。</p>
+            <p>　写真の端に、押入れのふすまが写っていた。</p>
+            <p>　ぴったり閉まっていた。</p>
+
+            <div class="scene-break" role="separator" aria-label="場面転換">＊</div>
+
+            <p>　その晩は、実家に泊まることにした。</p>
+            <p>　もともとそのつもりで、着替えを持ってきていた。土曜と日曜で二度往復するより、一晩泊まって翌日に続きをやるほうが早い。そう決めたのは先週の自分で、今夜の自分は、帰ろうかと何度か考えた。結局、帰らなかった。</p>
+            <p>　和室に布団を敷いた。押入れから出した客用の布団は、樟脳の匂いがした。</p>
+            <p>　電気を消すと、部屋は思ったより暗かった。住宅地の街灯の光が、障子越しにうっすらと入ってくるだけだ。天井の木目が、目が慣れるにつれて少しずつ浮かんでくる。子どものころ、この木目を数えながら眠った。</p>
+            <p>　押入れは、私の足のほうにあった。</p>
+            <p>　片付けのときに開け放したまま、中は空っぽになっている。黒い四角い口が、部屋の隅で開いていた。</p>
+            <p>　閉めておけばよかった、と思った。</p>
+            <p>　思ってから、閉めたら、と考えた。閉めたら、いるのだろうか。ふすまをぴったり閉めないと、いない。それがおくちゃんの決まりごとだった。開けておけば、何もいない。ただの空っぽの押入れだ。</p>
+            <p>　だから開けたままにしておけばいい。</p>
+            <p>　私は目を閉じた。</p>
+
+            <p class="pause-before">　何時ごろだったのかはわからない。</p>
+            <p>　目を覚ましたのは、音がしたからだった。</p>
+            <p>　こん、と軽い音。</p>
+            <p>　私は布団の中で目を開けた。天井の木目が見えた。障子の向こうの街灯の光は、さっきと同じだった。</p>
+            <p>　こん、こん。</p>
+            <p>　押入れの奥からだった。</p>
+            <p>　ベニヤ板を、指の関節で叩く音。昼間、私が自分で叩いたのと同じ音。中が空洞の音。</p>
+            <p>　こん、ここん。</p>
+            <p>　二つめと三つめの音のあいだだけ、間が詰まっていた。</p>
+            <p>　その拍子を、私は知っていた。押入れの中で、話の途切れたところで鳴っていた音だ。聞いた瞬間に、それが合図だったことを思い出した。こん、ここん。もう入っていいよ。そういう意味だった。</p>
+            <p>　どちらがどちらに打つ合図だったのか、それが思い出せなかった。</p>
+            <p>　ふすまは開いている。それなのに、と思った。</p>
+            <p>　私は布団から出た。畳が冷たかった。</p>
+            <p>　押入れの前に膝をついた。開け放した黒い口の中は、ただの暗がりで、何も見えなかった。下段の床板に、昼間の巻き尺の線がまだ残っているのだろうか、と思った。見えなかった。</p>
+            <p>　気がつくと、私は下段の中にいた。</p>
+            <p>　頭を低くして、肩をすぼめ、膝を抱えて座っていた。ふすまの側に背中を向けて、奥を向いて。子どものころと同じ座り方だった。いつ入ったのか、自分でも覚えていなかった。</p>
+            <p>　大人の体には窮屈だった。首を起こすと、頭が中段の板に当たった。片手を前に伸ばすと、すぐに奥の壁に指先が触れた。</p>
+            <p>　七十八センチ。</p>
+            <p>　ちゃんと、七十八センチしかない。</p>
+            <p>　ほっとして、息を吐いた。そうだ、ここには何もない。壁がある。壁の向こうは、階段下の、何もない空洞のはずだ。昼間の不動産屋の声を思い出した。塞いじゃってる。図面上は。</p>
+            <p>　私は手のひらを、ベニヤ板に当てた。</p>
+            <p>　板は、温かかった。</p>
+            <p>　ちょうど手のひらの形に。向こう側から、同じ場所に、誰かが手を当てているみたいに。</p>
+            <p>　私は手を離さなかった。離せなかったのか、離さなかったのか、自分でもわからなかった。温かさは、私の手の熱なのかもしれなかった。ずっと当てていれば、板は温まる。そういうものだ。</p>
+            <p>　ふすまは開いていた。背後の和室のほうに、街灯の光が薄く滲んでいるのがわかった。ぴったり閉めなければ、いない。決まりごとは、守られている。</p>
+            <p>　私はふと、自分がどちらを向いているのかわからなくなった。</p>
+            <p>　手のひらを当てているこの板が、奥なのか。後ろの、あの薄明るい四角が、奥なのか。私は押入れに入ってきたのか、それとも、押入れから外をのぞいているのか。</p>
+            <p>　暗がりの中で、子どもの私が言っていた言葉を、口の中で探した。入るときは、何と言うのだったか。</p>
+            <p>　ただいま、と言いかけて、唇を閉じた。</p>
+            <p>　しばらくして、手のひらの下の温かさが、すっと引いた。向こう側の誰かが、手を離したみたいに。</p>
+            <p>　私は押入れから這い出た。膝が畳に触れた。振り返ると、黒い口はやっぱり黒いままで、何もいなかった。</p>
+            <p>　布団に戻る前に、私は小さく言った。</p>
+            <p>「いってきます」</p>
+            <p>　言うつもりはなかった。口が勝手に、そう動いた。外に出るときは、いってきます。家の中なのにね。母の笑い声が、耳の奥で聞こえた。</p>
+            <p>　押入れの奥から、返事はなかった。</p>
+            <p>　なかったと思う。</p>
+            <p>　布団にもぐって目を閉じてから、樟脳の匂いのする暗がりの中で、ずいぶん遠くから、息だけの小さな声が聞こえた気がした。</p>
+            <p>　いってらっしゃい。</p>
+            <p>　それが、遠かったのか、七十八センチだったのか、私にはわからなかった。</p>
+
+            <div class="scene-break" role="separator" aria-label="場面転換">＊</div>
+
+            <p>　翌週の土曜、実家の台所で片付けをしていると、不動産屋から電話があった。</p>
+            <p>　買い手がつきそうだという。</p>
+            <p>「若いご夫婦で、お子さんが一人いらっしゃいます。和室の押入れの奥を開けて、階段下まで広げたいそうです」</p>
+            <p>　電話の向こうで、男は明るい声で言った。私はスマートフォンを耳に当てたまま、台所の窓から、隣の家の屋根を見ていた。</p>
+            <p>「あの」</p>
+            <p>　自分の声が、思ったより小さかった。</p>
+            <p>「いえ。お任せします」</p>
+            <p>　電話を切ったあと、私はしばらくスマートフォンを握ったままでいた。</p>
+            <p>　子どもが一人。</p>
+            <p>　その子が、押入れに入るとき、何と言うのだろうと思った。</p>
+
+            <p class="pause-before">　その週は車を車検に出していて、実家へは電車で来ていた。</p>
+            <p>　帰りの電車は空いていた。</p>
+            <p>　夕方の窓の外を、住宅地の灯りが流れていく。トンネルに入ると、窓ガラスが急に黒くなって、そこに私の顔が映った。</p>
+            <p>　ガラスの中の私は、疲れた顔をして、少し目を細めて、こちらを見ていた。</p>
+            <p>　その右目の下に、ほくろがあった。</p>
+            <p>　鏡なのだから当たり前だ、と私は思った。左右が逆に映るのだから、当たり前だ。</p>
+            <p>　それでも、私はガラスの中の顔から、目を離せなかった。むくれた顔ではなかった。静かな顔だった。でも、どこかで見たことのある顔だった。</p>
+            <p>　ずっと昔、暗がりの向こうに、小さく浮いていた顔。</p>
+            <p>　トンネルを抜けると、窓は夕焼けの色に戻って、顔は消えた。</p>
+            <p>　私は左目の下のほくろに、指先で触れた。考えごとをするときの癖だった。</p>
+            <p>　子どものころからの癖だと、ずっと思っていた。</p>
+          </div>
+
+          <footer class="story-end">
+            <span>綻びの収集箱 オリジナル短編 第1作</span>
+            <span class="story-end__mark">了</span>
+          </footer>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       Quiet Footer — 第1回の観測メモ & 著作権方針
+       ========================================================= -->
+  <footer class="colophon">
+    <div class="wrap">
+      <div class="colophon__block">
+        <h2 class="colophon__title">第1回の観測メモ（2026-12-12）</h2>
+        <ul class="colophon__list">
+          <li><strong>Instagram：</strong>フォロワー体験談を漫画化するカルーセル（@siroyagishugo、@shibatamaa など）と、防犯カメラ風・俯瞰・静止画の不穏さを活かした短尺リールが強い。</li>
+          <li><strong>Threads：</strong>一人称の短い実体験が中心。トイレ・墓地・引っ越し先など日常の場所が舞台になりやすく、連載形式も見られる。</li>
+          <li><strong>X：</strong>心霊写真の拡散力が万単位で突出。話系では漫画リライト・まとめ画像・朗読ショートが回っている。</li>
+        </ul>
+      </div>
+
+      <div class="colophon__block">
+        <h2 class="colophon__title">このページについて（著作権・掲載方針）</h2>
+        <p class="colophon__text">
+          SNS上の投稿は画像・動画・本文を転載せず、「短い要約・一言コメント・元投稿への出典リンク」のみを掲載しています。いいね数は収集時点（2026-12-12）の記録です。オリジナル短編は収集した話題を着想の種として独自に書き下ろしています。
+        </p>
+      </div>
+
+      <div class="colophon__copy">
+        <span class="colophon__brand">綻びの収集箱 <span class="colophon__sub" lang="en">— THINGS THAT SHOULD NOT BE THERE</span> <span class="colophon__sub" lang="zh-Hant">/ 不該存在的東西</span></span>
+        <span>ISSUE #01 / 2026-12-12</span>
+      </div>
+    </div>
+  </footer>
+
+  <button type="button" class="back-top" id="backTop" aria-label="ページの上へ戻る">↑</button>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var progressFill = document.getElementById('progressFill');
+      var backTop = document.getElementById('backTop');
+      var sizeButtons = Array.prototype.slice.call(document.querySelectorAll('.size-btn'));
+      var root = document.documentElement;
+
+      var sizeMap = {
+        sm: '0.95rem',
+        md: '1.04rem',
+        lg: '1.16rem'
+      };
+
+      sizeButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-size');
+          if (!sizeMap[key]) return;
+          root.style.setProperty('--story-size', sizeMap[key]);
+          sizeButtons.forEach(function (b) {
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+        });
+      });
+
+      function onScroll() {
+        var scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        progressFill.style.width = pct.toFixed(1) + '%';
+        backTop.classList.toggle('is-visible', scrollTop > 480);
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      backTop.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      /* Quiet CCTV timestamp ticker (respects prefers-reduced-motion) */
+      var camClock = document.getElementById('camClock');
+      var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (camClock && !prefersReduced) {
+        var secs = 7;
+        var mins = 14;
+        var hrs = 2;
+        window.setInterval(function () {
+          secs += 1;
+          if (secs >= 60) {
+            secs = 0;
+            mins += 1;
+            if (mins >= 60) {
+              mins = 0;
+              hrs = (hrs + 1) % 24;
+            }
+          }
+          var hh = (hrs < 10 ? '0' : '') + hrs;
+          var mm = (mins < 10 ? '0' : '') + mins;
+          var ss = (secs < 10 ? '0' : '') + secs;
+          camClock.textContent = '2026.12.12 ' + hh + ':' + mm + ':' + ss;
+        }, 1000);
+      }
+    })();
+  </script>
+</body>
+</html>
